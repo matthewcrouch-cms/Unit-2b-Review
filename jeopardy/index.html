@@ -59,7 +59,7 @@ function render() {
   S.sig = sig;
 
   const top = el("div", { className: "top" },
-    el("div", { className: "brand" }, v.title + " Jeopardy", el("small", {}, "Work it out on your whiteboard. Only the team that picked the question scores.")),
+    el("div", { className: "brand" }, v.title + " Jeopardy", el("small", {}, "Work it out on your whiteboard. Every team that gets it right scores.")),
     el("div", { className: "row" },
       el("span", { className: "status" + (S.offline ? " off" : "") }, S.offline ? "Reconnecting…" : "Live"),
       el("span", { className: "code-pill" }, el("span", {}, "Code"), el("b", {}, v.code)),
@@ -69,10 +69,9 @@ function render() {
   if (st.ended) { out.push(finalView(st)); app.replaceChildren(...out); return; }
 
   if (q) {
-    const team = (st.teams || [])[st.open && st.open.team];
     const card = el("div", { className: "qcard" },
       el("div", { className: "qmeta" },
-        el("div", {}, el("div", { className: "qcat" }, `${q.cat} · ${q.pts}`), team ? el("div", { className: "qby" }, "Chosen by " + team.name) : ""),
+        el("div", { className: "qcat" }, `${q.cat} · ${q.pts}`),
         el("div", { className: "timer", id: "timer", "aria-live": "off" }, "")),
       el("p", { className: "stem" }, q.stem || ""),
       q.extra ? el("div", { className: "extra" }, q.extra) : "",

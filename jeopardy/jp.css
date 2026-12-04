@@ -59,7 +59,6 @@ button.tile:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .qcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,32px);margin-bottom:14px}
 .qmeta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .qcat{font-family:var(--head);font-weight:800;font-size:clamp(1.1rem,2.6vw,1.6rem);color:var(--gold);text-transform:uppercase}
-.qby{font-weight:700}
 .stem{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem)}
 .extra{border-left:4px solid var(--orange);padding:6px 0 6px 14px;margin:10px 0;font-size:clamp(1rem,2vw,1.25rem)}
 .qtext{font-family:var(--head);font-weight:600;font-size:clamp(1.4rem,3.6vw,2.5rem);line-height:1.2;margin:14px 0 6px}

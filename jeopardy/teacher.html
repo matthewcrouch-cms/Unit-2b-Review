@@ -13,7 +13,6 @@
 .side .team{flex-basis:100%}
 .adj{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .adj .btn{padding:3px 10px;font-size:.85rem}
-.keybox{border:2px dashed var(--line);border-radius:14px;padding:12px 16px;margin-top:14px}
 .sec{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .sec h3{font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
 .teams-edit{display:flex;flex-direction:column;gap:8px;max-width:420px}
@@ -119,7 +118,6 @@ function homeView() {
     el("div", { className: "card" },
       el("h2", { style: "margin-bottom:10px" }, "Start a new game"),
       el("div", { className: "row", style: "margin-bottom:12px" }, el("label", { className: "mut" }, "Questions: "), bankSel),
-      el("p", { className: "mut small" }, "Teams take turns choosing in this order."),
       list,
       el("div", { className: "row", style: "margin-top:10px" },
         el("button", { className: "btn", disabled: S.teams.length >= 12, onclick: () => { S.teams.push("Team " + (S.teams.length + 1)); drawTeams(); } }, "+ Add team"),
@@ -157,18 +155,20 @@ function gameView() {
   const main = el("div");
   if (o) main.append(questionPanel(st, o));
   else {
-    main.append(el("p", { className: "mut small", style: "margin:0 0 8px" },
-      `Click a square to send it to every screen. Up next: ${(st.teams[st.turn] || {}).name || ""}.`));
-    main.append(boardGrid(v.board, st.used || [], null, s => act(x => {
-      x.open = { id: s.id, team: x.turn, revealed: false, tEnd: null, result: null };
-    })));
+    main.append(el("p", { className: "mut small", style: "margin:0 0 8px" }, "Click a square to send it to every screen."));
+    main.append(boardGrid(v.board, st.used || [], null, s => { S.showKey = null; act(x => {
+      x.open = { id: s.id, revealed: false, tEnd: null };
+    }); }));
   }
+  // Point buttons under each team. The current question's value is highlighted.
+  const openPts = o && qInfo(o.id) ? qInfo(o.id).q.pts : null;
   const side = el("div", { className: "side" },
     el("h3", { style: "font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px" }, "Scores"),
+    el("p", { className: "mut small", style: "margin:0" }, "Award points to every team that got it right."),
     scoreRow(st, (t, i) => el("div", { className: "adj" },
-      el("button", { className: "btn", "aria-label": `Subtract 100 from ${t.name}`, onclick: () => act(s => { s.teams[i].score -= 100; }) }, "−100"),
-      el("button", { className: "btn", "aria-label": `Add 100 to ${t.name}`, onclick: () => act(s => { s.teams[i].score += 100; }) }, "+100"),
-      !o && i !== st.turn ? el("button", { className: "btn", onclick: () => act(s => { s.turn = i; }) }, "Make up next") : "")),
+      [100, 200, 300, 400, 500].map(p => el("button", { className: "btn" + (p === openPts ? " on" : ""), "aria-label": `Add ${p} to ${t.name}`,
+        onclick: () => act(s => { s.teams[i].score += p; }) }, "+" + p)),
+      el("button", { className: "btn", "aria-label": `Subtract 100 from ${t.name}`, onclick: () => act(s => { s.teams[i].score -= 100; }) }, "−100"))),
     el("div", { className: "row", style: "margin-top:6px" },
       el("button", { className: "btn bad", onclick: () => { if (confirm("End the game and show final scores on every screen?")) act(s => { s.open = null; s.ended = true; }); } }, "End game")));
   out.push(el("div", { className: "grid2" }, main, side));
@@ -178,7 +178,7 @@ function gameView() {
 
 function questionPanel(st, o) {
   const info = qInfo(o.id) || { c: { name: "", stem: "" }, q: { pts: 0, q: "", a: [] } };
-  const { c, q } = info, team = st.teams[o.team] || { name: "" };
+  const { c, q } = info, keyOpen = S.showKey === o.id;
   const setTimer = secs => act(s => { s.open.tEnd = secs ? new Date(Date.now() + S.skew + secs * 1000).toISOString() : null; });
   const addTime = secs => act(s => {
     const base = s.open.tEnd ? Math.max(new Date(s.open.tEnd).getTime(), Date.now() + S.skew) : Date.now() + S.skew;
@@ -186,10 +186,7 @@ function questionPanel(st, o) {
   });
   return el("div", { className: "qcard" },
     el("div", { className: "qmeta" },
-      el("div", {}, el("div", { className: "qcat" }, `${c.name} · ${q.pts}`),
-        el("label", { className: "qby" }, "Chosen by ",
-          el("select", { className: "inp", disabled: !!o.result, style: "padding:4px 8px", onchange: e => act(s => { s.open.team = +e.target.value; }) },
-            st.teams.map((t, i) => el("option", { value: i, selected: i === o.team }, t.name))))),
+      el("div", { className: "qcat" }, `${c.name} · ${q.pts}`),
       el("div", { className: "timer", id: "timer" }, "")),
     el("p", { className: "stem" }, c.stem),
     q.extra ? el("div", { className: "extra" }, q.extra) : "",
@@ -202,27 +199,19 @@ function questionPanel(st, o) {
         el("button", { className: "btn", disabled: !o.tEnd, onclick: () => setTimer(0) }, "Stop"))),
 
     el("div", { className: "sec" }, el("h3", {}, "Answer key (this screen only)"),
-      el("button", { className: "btn" + (S.showKey ? " on" : ""), onclick: () => { S.showKey = !S.showKey; S.sig = ""; render(); } },
-        S.showKey ? "Hide key" : "Show key here"),
-      S.showKey ? el("div", { className: "keybox" },
-        el("p", { className: "mut small" }, "If this screen is projected, students can see this. Use “Show answer on student screens” to reveal it on purpose."),
-        lines(q.a), q.note ? el("div", { className: "note" }, "Teacher note: " + q.note) : "") : ""),
-
-    el("div", { className: "sec" }, el("h3", {}, "Score it"),
-      o.result ? el("div", { className: "row" },
-          el("span", {}, o.result === "right" ? `✓ ${team.name} earned ${q.pts}.` : `✗ ${team.name}: no points.`),
-          el("button", { className: "btn link", onclick: () => act(s => { if (s.open.result === "right") s.teams[s.open.team].score -= q.pts; s.open.result = null; }) }, "Undo"))
-        : el("div", { className: "row" },
-          el("button", { className: "btn good", onclick: () => act(s => { s.teams[s.open.team].score += q.pts; s.open.result = "right"; }) }, `✓ ${team.name} correct (+${q.pts})`),
-          el("button", { className: "btn bad", onclick: () => act(s => { s.open.result = "wrong"; }) }, "✗ Incorrect (no points)"))),
+      el("button", { className: "btn" + (keyOpen ? " on" : ""), onclick: () => { S.showKey = keyOpen ? null : o.id; S.sig = ""; render(); } },
+        keyOpen ? "Hide key" : "Show key here"),
+      keyOpen ? el("p", { className: "mut small", style: "margin:8px 0 0" }, "If this screen is projected, students can see the key. Use “Show answer on student screens” to reveal it on purpose.") : "",
+      keyOpen ? el("div", { className: "ans" }, el("h3", {}, "Answer"), lines(q.a)) : "",
+      keyOpen && q.note ? el("div", { className: "note" }, "Teacher note: " + q.note) : ""),
 
     el("div", { className: "sec row" },
       el("button", { className: "btn" + (o.revealed ? " on" : ""), onclick: () => act(s => { s.open.revealed = !s.open.revealed; }) },
         o.revealed ? "Hide answer from students" : "Show answer on student screens"),
-      el("button", { className: "btn primary", onclick: () => act(s => {
+      el("button", { className: "btn primary", onclick: () => { S.showKey = null; act(s => {
         if (!s.used.includes(s.open.id)) s.used.push(s.open.id);
-        s.turn = (s.open.team + 1) % s.teams.length; s.open = null; }) }, "Done: back to board (next team)"),
-      el("button", { className: "btn link", onclick: () => act(s => { if (s.open.result === "right") s.teams[s.open.team].score -= q.pts; s.open = null; }) }, "Cancel: put square back")));
+        s.open = null; }); } }, "Done: back to board"),
+      el("button", { className: "btn link", onclick: () => { S.showKey = null; act(s => { s.open = null; }); } }, "Cancel: put square back")));
 }
 
 function render() {

@@ -47,9 +47,8 @@ function boardGrid(board, used, openId, onPick) {
 function scoreRow(state, extra) {
   const wrap = el("div", { className: "scores" });
   (state.teams || []).forEach((t, i) => {
-    const next = !state.ended && i === state.turn && !state.open;
-    wrap.append(el("div", { className: "team" + (next ? " next" : "") },
-      el("div", { className: "nm" }, t.name, next ? el("span", { className: "tag" }, "Up next") : ""),
+    wrap.append(el("div", { className: "team" },
+      el("div", { className: "nm" }, t.name),
       el("div", { className: "pts" }, String(t.score)),
       extra ? extra(t, i) : ""));
   });
