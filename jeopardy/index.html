@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit 2b Jeopardy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jp.css">
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<script src="jp.js"></script>
+<script>
+// Student / projector screen. Shows whatever the teacher opens. Never shows an answer until the teacher reveals it.
+const POLL_MS = 1500;
+const CODE_KEY = "jp_code";
+let S = { code: null, v: null, err: "", offline: false, skew: 0, sig: "" };
+const app = document.getElementById("app");
+
+function codeFromUrl() { const c = new URLSearchParams(location.search).get("code"); return c ? c.trim().toUpperCase() : null; }
+
+async function poll() {
+  if (!S.code) return;
+  try {
+    const v = await rpc("jp_view", { p_code: S.code });
+    S.v = v; S.err = ""; S.offline = false; S.skew = new Date(v.now).getTime() - Date.now();
+    store.set(CODE_KEY, S.code);
+  } catch (e) {
+    if (e.offline) S.offline = true;
+    else if (!S.v) { S.err = e.message; S.code = null; store.del(CODE_KEY); }
+    else S.offline = true;
+  }
+  render();
+}
+
+function joinView() {
+  const inp = el("input", { className: "inp", id: "code", maxLength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: false,
+    placeholder: "ABCD", style: "font-size:2rem;letter-spacing:.2em;text-transform:uppercase;width:9ch;text-align:center", "aria-label": "Game code" });
+  const go = () => { const c = inp.value.trim().toUpperCase(); if (c.length !== 4) { S.err = "The code has 4 letters and numbers."; S.sig = ""; render(); return; }
+    S.code = c; S.err = ""; S.sig = ""; history.replaceState(null, "", "?code=" + c); render(); poll(); };
+  inp.onkeydown = e => { if (e.key === "Enter") go(); };
+  const box = el("div", { className: "card", style: "max-width:520px;margin:12vh auto 0;text-align:center" },
+    el("h1", { style: "font-size:clamp(1.8rem,5vw,2.6rem);margin-bottom:6px" }, "Unit 2b Jeopardy"),
+    el("p", { className: "mut" }, "Type the game code shown at the front of the room."),
+    S.err ? el("div", { className: "err" }, S.err) : "",
+    el("div", { className: "row", style: "justify-content:center;margin-top:10px" }, inp, el("button", { className: "btn primary", onclick: go }, "Join")));
+  app.replaceChildren(box);
+  setTimeout(() => inp.focus(), 0);
+}
+
+function render() {
+  if (!S.code) { const sig = "join|" + S.err; if (sig !== S.sig) { S.sig = sig; joinView(); } return; }
+  if (!S.v) { const sig = "loading"; if (sig !== S.sig) { S.sig = sig; app.replaceChildren(el("p", { className: "mut", style: "text-align:center;margin-top:20vh" }, "Joining game " + S.code + "…")); } return; }
+  const v = S.v, st = v.state || {}, q = v.question;
+  const sig = JSON.stringify([v.ver, S.offline, q && q.a ? 1 : 0]);
+  if (sig === S.sig) return;               // nothing changed: don't redraw (keeps the page steady)
+  S.sig = sig;
+
+  const top = el("div", { className: "top" },
+    el("div", { className: "brand" }, v.title + " Jeopardy", el("small", {}, "Work it out on your whiteboard. Only the team that picked the question scores.")),
+    el("div", { className: "row" },
+      el("span", { className: "status" + (S.offline ? " off" : "") }, S.offline ? "Reconnecting…" : "Live"),
+      el("span", { className: "code-pill" }, el("span", {}, "Code"), el("b", {}, v.code)),
+      el("button", { className: "btn link", onclick: () => { S.code = null; S.v = null; S.err = ""; S.sig = ""; store.del(CODE_KEY); history.replaceState(null, "", location.pathname); render(); } }, "Leave")));
+  const out = [top];
+
+  if (st.ended) { out.push(finalView(st)); app.replaceChildren(...out); return; }
+
+  if (q) {
+    const team = (st.teams || [])[st.open && st.open.team];
+    const card = el("div", { className: "qcard" },
+      el("div", { className: "qmeta" },
+        el("div", {}, el("div", { className: "qcat" }, `${q.cat} · ${q.pts}`), team ? el("div", { className: "qby" }, "Chosen by " + team.name) : ""),
+        el("div", { className: "timer", id: "timer", "aria-live": "off" }, "")),
+      el("p", { className: "stem" }, q.stem || ""),
+      q.extra ? el("div", { className: "extra" }, q.extra) : "",
+      el("div", { className: "qtext" }, q.q || ""),
+      q.a ? el("div", { className: "ans" }, el("h3", {}, "Answer"), lines(q.a)) : "");
+    out.push(card);
+    out.push(scoreRow(st));
+  } else {
+    out.push(scoreRow(st));
+    out.push(boardGrid(v.board || [], st.used || [], null, null));
+  }
+  app.replaceChildren(...out);
+  tick();
+}
+
+// Countdown, using the server's clock so every screen agrees
+function tick() {
+  const t = document.getElementById("timer"); if (!t || !S.v) return;
+  const o = S.v.state && S.v.state.open;
+  if (!o || !o.tEnd) { t.textContent = ""; t.className = "timer"; return; }
+  const left = new Date(o.tEnd).getTime() - (Date.now() + S.skew);
+  t.textContent = left > 0 ? fmtClock(left) : "Time!";
+  t.className = "timer" + (left <= 0 ? " done" : left <= 15000 ? " low" : "");
+}
+
+S.code = codeFromUrl() || store.get(CODE_KEY);
+render(); poll();
+setInterval(() => { if (!document.hidden) poll(); }, POLL_MS);
+setInterval(tick, 250);
+addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+</script>
+</body>
+</html>

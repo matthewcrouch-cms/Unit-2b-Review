@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeopardy Teacher Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jp.css">
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.side .team{flex-basis:100%}
+.adj{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.adj .btn{padding:3px 10px;font-size:.85rem}
+.keybox{border:2px dashed var(--line);border-radius:14px;padding:12px 16px;margin-top:14px}
+.sec{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.teams-edit{display:flex;flex-direction:column;gap:8px;max-width:420px}
+@media (max-width:900px){ .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="jp.js"></script>
+<script>
+// Teacher dashboard. Logs in with the AP Stats homework teacher password (checked by the database).
+const POLL_MS = 3000;
+let S = { pw: sstore.get("jp_tpw"), home: null, code: sstore.get("jp_code"), v: null, bank: null, err: "", msg: "",
+          busy: false, showKey: false, skew: 0, teams: ["Team 1", "Team 2", "Team 3", "Team 4"], sig: "", offline: false };
+const app = document.getElementById("app");
+const studentUrl = code => new URL("./?code=" + code, location.href).href;
+
+// ---------- data ----------
+async function loadHome() {
+  try { S.home = await rpc("jp_teacher_home", { p_password: S.pw }); S.err = ""; }
+  catch (e) { if (/password/i.test(e.message)) { logout("Wrong password"); return; } S.err = e.message; }
+  S.sig = ""; render();
+}
+async function refresh() {
+  if (!S.code) return;
+  try {
+    const v = await rpc("jp_view", { p_code: S.code });
+    S.v = v; S.skew = new Date(v.now).getTime() - Date.now(); S.offline = false;
+    if (!S.bank) S.bank = await rpc("jp_teacher_bank", { p_password: S.pw, p_code: S.code });
+  } catch (e) {
+    if (e.offline) S.offline = true; else { S.err = e.message; leaveGame(); }
+  }
+  render();
+}
+// Change the game: copy the state, edit it, save it with the version we last saw.
+// Clicks made while a save is in progress wait their turn instead of being dropped.
+let queue = [];
+async function act(fn) {
+  if (!S.v) return;
+  queue.push(fn);
+  if (S.busy) return;
+  S.busy = true; S.err = ""; S.sig = ""; render();
+  while (queue.length) {
+    const f = queue.shift();
+    const st = JSON.parse(JSON.stringify(S.v.state));
+    if (f(st) === false) continue;
+    try {
+      const r = await rpc("jp_set", { p_password: S.pw, p_code: S.code, p_ver: S.v.ver, p_state: st });
+      S.v.ver = r.ver; S.v.state = st; S.sig = ""; render();
+    } catch (e) {
+      S.err = e.conflict ? "The game was changed on another screen, so I reloaded it. Try that again." : e.message;
+      queue = []; break;
+    }
+  }
+  S.busy = false; S.sig = "";
+  await refresh();
+}
+function qInfo(id) {
+  if (!S.bank) return null;
+  for (const c of S.bank.data.categories) for (const q of c.questions) if (q.id === id) return { c, q };
+  return null;
+}
+function logout(msg) { S.pw = null; S.home = null; sstore.del("jp_tpw"); leaveGame(); S.err = msg || ""; S.sig = ""; render(); }
+function leaveGame() { S.code = null; S.v = null; S.bank = null; S.showKey = false; sstore.del("jp_code"); }
+function openGame(code) { S.code = code; sstore.set("jp_code", code); S.v = null; S.bank = null; S.showKey = false; S.err = ""; S.sig = ""; render(); refresh(); }
+
+// ---------- views ----------
+function loginView() {
+  const inp = el("input", { type: "password", className: "inp", placeholder: "Homework teacher password", style: "flex:1 1 220px", "aria-label": "Teacher password" });
+  const go = async () => {
+    if (!inp.value) return;
+    try { S.home = await rpc("jp_teacher_home", { p_password: inp.value }); S.pw = inp.value; sstore.set("jp_tpw", inp.value); S.err = ""; S.sig = ""; render(); }
+    catch (e) { S.err = /password/i.test(e.message) ? "Wrong password" : e.message; S.sig = ""; render(); }
+  };
+  inp.onkeydown = e => { if (e.key === "Enter") go(); };
+  app.replaceChildren(el("div", { className: "card", style: "max-width:520px;margin:10vh auto 0" },
+    el("h1", { style: "font-size:2rem;margin-bottom:6px" }, "Jeopardy: teacher login"),
+    el("p", { className: "mut" }, "Use the same password as your homework teacher page."),
+    S.err ? el("div", { className: "err" }, S.err) : "",
+    el("div", { className: "row" }, inp, el("button", { className: "btn primary", onclick: go }, "Log in"))));
+  setTimeout(() => inp.focus(), 0);
+}
+
+function homeView() {
+  const H = S.home;
+  if (!H) { app.replaceChildren(el("p", { className: "mut" }, "Loading…")); return; }
+  const bankSel = el("select", { className: "inp", "aria-label": "Question set" }, H.banks.map(b => el("option", { value: b.id }, b.title)));
+  const list = el("div", { className: "teams-edit" });
+  const drawTeams = () => list.replaceChildren(...S.teams.map((t, i) => el("div", { className: "row" },
+    el("input", { className: "inp", value: t, maxLength: 30, style: "flex:1", "aria-label": `Team ${i + 1} name`, oninput: e => { S.teams[i] = e.target.value; } }),
+    el("button", { className: "btn", disabled: S.teams.length <= 1, "aria-label": `Remove ${t || "team"}`, onclick: () => { S.teams.splice(i, 1); drawTeams(); } }, "✕"))));
+  drawTeams();
+  const start = async () => {
+    const teams = S.teams.map(t => t.trim()).filter(Boolean);
+    if (!teams.length) { S.err = "Add at least one team."; S.sig = ""; render(); return; }
+    try { const r = await rpc("jp_start", { p_password: S.pw, p_bank: bankSel.value, p_teams: teams }); openGame(r.code); }
+    catch (e) { S.err = e.message; S.sig = ""; render(); }
+  };
+  app.replaceChildren(
+    el("div", { className: "top" }, el("div", { className: "brand" }, "Jeopardy dashboard", el("small", {}, "Logged in as " + H.me)),
+      el("button", { className: "btn link", onclick: () => logout() }, "Log out")),
+    S.err ? el("div", { className: "err" }, S.err) : "",
+    el("div", { className: "card" },
+      el("h2", { style: "margin-bottom:10px" }, "Start a new game"),
+      el("div", { className: "row", style: "margin-bottom:12px" }, el("label", { className: "mut" }, "Questions: "), bankSel),
+      el("p", { className: "mut small" }, "Teams take turns choosing in this order."),
+      list,
+      el("div", { className: "row", style: "margin-top:10px" },
+        el("button", { className: "btn", disabled: S.teams.length >= 12, onclick: () => { S.teams.push("Team " + (S.teams.length + 1)); drawTeams(); } }, "+ Add team"),
+        el("button", { className: "btn primary", onclick: start }, "Start game"))),
+    H.games.length ? el("div", { className: "card" },
+      el("h2", { style: "margin-bottom:10px" }, "Pick up a recent game"),
+      el("div", { className: "row" }, H.games.map(g => el("button", { className: "btn", onclick: () => openGame(g.code) },
+        `${g.code} · ${g.title} · ${g.teams} teams · ${new Date(g.updated_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })}`)))) : "");
+}
+
+function gameView() {
+  const v = S.v;
+  if (!v || !S.bank) { app.replaceChildren(el("p", { className: "mut" }, "Loading game " + (S.code || "") + "…")); return; }
+  const st = v.state, o = st.open;
+  const link = studentUrl(v.code);
+  const top = el("div", { className: "top" },
+    el("div", { className: "brand" }, v.title + " Jeopardy", el("small", {}, "Teacher dashboard")),
+    el("div", { className: "row" },
+      el("span", { className: "status" + (S.offline ? " off" : "") }, S.offline ? "Reconnecting…" : (S.busy ? "Saving…" : "Live")),
+      el("span", { className: "code-pill" }, el("span", {}, "Join code"), el("b", {}, v.code)),
+      el("button", { className: "btn", onclick: () => { navigator.clipboard && navigator.clipboard.writeText(link).then(() => { S.msg = "Student link copied."; S.sig = ""; render(); }, () => {}); } }, "Copy student link"),
+      el("a", { className: "btn", href: link, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Open projector view"),
+      el("button", { className: "btn link", onclick: () => { leaveGame(); S.sig = ""; loadHome(); } }, "Switch game")));
+  const out = [top];
+  if (S.err) out.push(el("div", { className: "err" }, S.err));
+  if (S.msg) out.push(el("div", { className: "mut small", style: "margin-bottom:8px" }, S.msg));
+
+  if (st.ended) {
+    out.push(finalView(st), el("div", { className: "row", style: "justify-content:center" },
+      el("button", { className: "btn", onclick: () => act(s => { s.ended = false; }) }, "Reopen game"),
+      el("button", { className: "btn primary", onclick: () => { leaveGame(); S.sig = ""; loadHome(); } }, "New game")));
+    app.replaceChildren(...out); return;
+  }
+
+  const main = el("div");
+  if (o) main.append(questionPanel(st, o));
+  else {
+    main.append(el("p", { className: "mut small", style: "margin:0 0 8px" },
+      `Click a square to send it to every screen. Up next: ${(st.teams[st.turn] || {}).name || ""}.`));
+    main.append(boardGrid(v.board, st.used || [], null, s => act(x => {
+      x.open = { id: s.id, team: x.turn, revealed: false, tEnd: null, result: null };
+    })));
+  }
+  const side = el("div", { className: "side" },
+    el("h3", { style: "font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px" }, "Scores"),
+    scoreRow(st, (t, i) => el("div", { className: "adj" },
+      el("button", { className: "btn", "aria-label": `Subtract 100 from ${t.name}`, onclick: () => act(s => { s.teams[i].score -= 100; }) }, "−100"),
+      el("button", { className: "btn", "aria-label": `Add 100 to ${t.name}`, onclick: () => act(s => { s.teams[i].score += 100; }) }, "+100"),
+      !o && i !== st.turn ? el("button", { className: "btn", onclick: () => act(s => { s.turn = i; }) }, "Make up next") : "")),
+    el("div", { className: "row", style: "margin-top:6px" },
+      el("button", { className: "btn bad", onclick: () => { if (confirm("End the game and show final scores on every screen?")) act(s => { s.open = null; s.ended = true; }); } }, "End game")));
+  out.push(el("div", { className: "grid2" }, main, side));
+  app.replaceChildren(...out);
+  tick();
+}
+
+function questionPanel(st, o) {
+  const info = qInfo(o.id) || { c: { name: "", stem: "" }, q: { pts: 0, q: "", a: [] } };
+  const { c, q } = info, team = st.teams[o.team] || { name: "" };
+  const setTimer = secs => act(s => { s.open.tEnd = secs ? new Date(Date.now() + S.skew + secs * 1000).toISOString() : null; });
+  const addTime = secs => act(s => {
+    const base = s.open.tEnd ? Math.max(new Date(s.open.tEnd).getTime(), Date.now() + S.skew) : Date.now() + S.skew;
+    s.open.tEnd = new Date(base + secs * 1000).toISOString();
+  });
+  return el("div", { className: "qcard" },
+    el("div", { className: "qmeta" },
+      el("div", {}, el("div", { className: "qcat" }, `${c.name} · ${q.pts}`),
+        el("label", { className: "qby" }, "Chosen by ",
+          el("select", { className: "inp", disabled: !!o.result, style: "padding:4px 8px", onchange: e => act(s => { s.open.team = +e.target.value; }) },
+            st.teams.map((t, i) => el("option", { value: i, selected: i === o.team }, t.name))))),
+      el("div", { className: "timer", id: "timer" }, "")),
+    el("p", { className: "stem" }, c.stem),
+    q.extra ? el("div", { className: "extra" }, q.extra) : "",
+    el("div", { className: "qtext" }, q.q),
+
+    el("div", { className: "sec" }, el("h3", {}, "Timer"),
+      el("div", { className: "row" },
+        [60, 120, 180, 300].map(sec => el("button", { className: "btn", onclick: () => setTimer(sec) }, fmtClock(sec * 1000))),
+        el("button", { className: "btn", disabled: !o.tEnd, onclick: () => addTime(30) }, "+30 s"),
+        el("button", { className: "btn", disabled: !o.tEnd, onclick: () => setTimer(0) }, "Stop"))),
+
+    el("div", { className: "sec" }, el("h3", {}, "Answer key (this screen only)"),
+      el("button", { className: "btn" + (S.showKey ? " on" : ""), onclick: () => { S.showKey = !S.showKey; S.sig = ""; render(); } },
+        S.showKey ? "Hide key" : "Show key here"),
+      S.showKey ? el("div", { className: "keybox" },
+        el("p", { className: "mut small" }, "If this screen is projected, students can see this. Use “Show answer on student screens” to reveal it on purpose."),
+        lines(q.a), q.note ? el("div", { className: "note" }, "Teacher note: " + q.note) : "") : ""),
+
+    el("div", { className: "sec" }, el("h3", {}, "Score it"),
+      o.result ? el("div", { className: "row" },
+          el("span", {}, o.result === "right" ? `✓ ${team.name} earned ${q.pts}.` : `✗ ${team.name}: no points.`),
+          el("button", { className: "btn link", onclick: () => act(s => { if (s.open.result === "right") s.teams[s.open.team].score -= q.pts; s.open.result = null; }) }, "Undo"))
+        : el("div", { className: "row" },
+          el("button", { className: "btn good", onclick: () => act(s => { s.teams[s.open.team].score += q.pts; s.open.result = "right"; }) }, `✓ ${team.name} correct (+${q.pts})`),
+          el("button", { className: "btn bad", onclick: () => act(s => { s.open.result = "wrong"; }) }, "✗ Incorrect (no points)"))),
+
+    el("div", { className: "sec row" },
+      el("button", { className: "btn" + (o.revealed ? " on" : ""), onclick: () => act(s => { s.open.revealed = !s.open.revealed; }) },
+        o.revealed ? "Hide answer from students" : "Show answer on student screens"),
+      el("button", { className: "btn primary", onclick: () => act(s => {
+        if (!s.used.includes(s.open.id)) s.used.push(s.open.id);
+        s.turn = (s.open.team + 1) % s.teams.length; s.open = null; }) }, "Done: back to board (next team)"),
+      el("button", { className: "btn link", onclick: () => act(s => { if (s.open.result === "right") s.teams[s.open.team].score -= q.pts; s.open = null; }) }, "Cancel: put square back")));
+}
+
+function render() {
+  let sig;
+  if (!S.pw) sig = "login|" + S.err;
+  else if (!S.code) sig = "home|" + JSON.stringify(S.home) + S.err;
+  else sig = JSON.stringify([S.v && S.v.ver, !!S.bank, S.showKey, S.busy, S.offline, S.err, S.msg]);
+  if (sig === S.sig) return;
+  S.sig = sig;
+  if (!S.pw) return loginView();
+  if (!S.code) return homeView();
+  gameView();
+}
+function tick() {
+  const t = document.getElementById("timer"); if (!t || !S.v) return;
+  const o = S.v.state.open;
+  if (!o || !o.tEnd) { t.textContent = ""; t.className = "timer"; return; }
+  const left = new Date(o.tEnd).getTime() - (Date.now() + S.skew);
+  t.textContent = left > 0 ? fmtClock(left) : "Time!";
+  t.className = "timer" + (left <= 0 ? " done" : left <= 15000 ? " low" : "");
+}
+
+render();
+if (S.pw && S.code) refresh(); else if (S.pw) loadHome();
+setInterval(() => { if (!document.hidden && S.code && !S.busy) refresh(); }, POLL_MS);
+setInterval(tick, 250);
+setInterval(() => { if (S.msg) { S.msg = ""; S.sig = ""; render(); } }, 5000);
+</script>
+</body>
+</html>
