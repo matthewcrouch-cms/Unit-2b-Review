@@ -242,6 +242,27 @@ input[type="range"]{accent-color:var(--blue-ink);width:160px;max-width:100%}
   .rail-sub{display:none}
   .ideas.wide li{grid-template-columns:1fr}
 }
+/* search */
+.srch-box{display:flex;gap:8px;align-items:center;margin:6px 0 12px}
+.srch-box input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.srch-box input:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px var(--blue-soft)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.chip{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip:hover{border-color:var(--blue-ink)}
+.chip:focus-visible,.hit:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.srch-count{color:var(--muted);font-size:.95rem;margin:0 0 10px}
+.hits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hit{all:unset;box-sizing:border-box;display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.hit:hover{border-color:var(--blue-ink)}
+.hit .k{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-ink)}
+.hit .k.pr{color:var(--orange-ink)}
+.hit .t{display:block;font-weight:700;margin:2px 0 4px;overflow-wrap:anywhere}
+.hit .s{display:block;color:var(--muted);font-size:.93rem;overflow-wrap:anywhere}
+mark{background:var(--orange-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:700}
+.back-srch{margin:0 0 12px}
+.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%,35%{box-shadow:0 0 0 4px var(--orange);border-radius:10px}100%{box-shadow:0 0 0 4px transparent}}
 </style>
 </head>
 <body>
@@ -955,6 +976,7 @@ function railHTML(){
     return '<li><button class="rail-item" data-act="go" data-view="'+v+'"'+(path?' data-path="'+path+'"':'')+(cur?' aria-current="page"':'')+' aria-label="'+n+' '+t+'"><span class="rn">'+n+'</span><span class="rt">'+t+'</span><span class="rp"'+(prog?' data-prog="'+prog+'"':'')+'></span></button></li>';
   }
   h+=item('home','Home','Choose quiz or test');
+  h+=item('search','Find','Search topics');
   if(!state.path){
     h+=item('path','Quiz','Quiz prep: 2.8, 2.9, 2.11','quiz','path-quiz');
     h+=item('path','Test','Test prep: 2.8–2.11','test','path-test');
@@ -995,7 +1017,8 @@ function homeHTML(){
   }
   var h='<div class="page"><h1 style="font-size:clamp(1.9rem,5vw,2.8rem);margin-bottom:6px">Review Hub: Unit 2b</h1>'+
    '<p class="home-lede">Random variables, the binomial distribution, and the normal distribution. Pick what you’re studying for. Each topic has a concept review, an interactive to try, and practice questions with explanations.</p>'+
-   '<div class="paths">'+card('quiz')+card('test')+'</div>';
+   '<div class="paths">'+card('quiz')+card('test')+'</div>'+
+   '<p style="margin:-4px 0 18px"><button class="btn ghost" data-act="go" data-view="search">Search for a topic</button> <span class="fine" style="margin-left:6px">or press “/” anywhere</span></p>';
   h+='<div class="callout"><p><strong>Already studied for the quiz?</strong> Your answers on 2.8, 2.9, and 2.11 carry over to test prep. Pick up with transforming and combining in 2.9, then 2.10 and the test mixed review.</p></div>';
   h+='<p class="fine">Built from the AP Statistics Course and Exam Description, effective fall 2026 (Unit 2, topics 2.8–2.11). Your answers are saved only in this browser.</p>';
   h+='<p><button class="link" data-act="reset">Reset my answers</button></p></div>';
@@ -1033,7 +1056,7 @@ function navHTML(t){
 function topicHTML(t){
   var h='<div class="page"><span class="badge'+(state.path==='test'?' test':'')+'">'+PATHS[state.path].title+'</span>'+topicHeader(t)+tabsHTML(t);
   if(state.mode==='review'){
-    h+=t.review+'<div class="callout"><p><strong>Ready?</strong> Test yourself on '+t.num+'.</p><div class="btnrow"><button class="btn" data-act="mode" data-mode="practice">Go to practice</button></div></div>';
+    h+='<div class="review-body">'+t.review+'</div><div class="callout"><p><strong>Ready?</strong> Test yourself on '+t.num+'.</p><div class="btnrow"><button class="btn" data-act="mode" data-mode="practice">Go to practice</button></div></div>';
   } else {
     h+=statusHTML()+'<p class="fine">Answer each question, then read the explanation. For written questions, write first, then compare with the model answer.</p>';
     qList(t,state.path).forEach(function(q,i){ h+=qHTML(q,i+1); });
@@ -1046,14 +1069,204 @@ function mixedHTML(){
   M.questions.forEach(function(q,i){ h+=qHTML(q,i+1); });
   return h+navHTML(M)+'</div>';
 }
+/* ---------- search ---------- */
+var STOP={'a':1,'an':1,'the':1,'is':1,'are':1,'do':1,'does':1,'i':1,'how':1,'what':1,'whats':1,'when':1,'why':1,'to':1,'of':1,'in':1,'on':1,'for':1,'and':1,'or':1,'if':1,'it':1,'my':1,'know':1,'can':1,'you':1,'with':1,'about':1,'that':1,'this':1,'be':1,'use':1,'find':1,'get':1,'should':1,'which':1,'something':1,'anything':1,'thing':1,'things':1,'tell':1,'figure':1,'out':1,'problem':1,'question':1,'need':1,'we':1,'me':1,'its':1,'there':1,'where':1,'whether':1,'or':1,'not':1};
+/* words students type → words the notes use */
+var SYN=[
+ ['sd','stdev','std','standard deviation','σ'],
+ ['variance','var','σ²'],
+ ['mean','average','expected value','expected','μ'],
+ ['binomial','bins','binompdf','binomcdf','binom'],
+ ['normal','bell','normalcdf','invnorm'],
+ ['zscore','z-score','standardize','standardized','z score'],
+ ['percentile','percent','proportion','quartile'],
+ ['combine','combining','combined','x+y','x-y','x + y','x - y','sum of','difference of'],
+ ['transform','transformation','transformations','linear','scale','scaling','shift','convert'],
+ ['valid','legitimate','add to 1','sum to 1'],
+ ['calculator','calc','ti-84','ti84','command','commands'],
+ ['at least','at most','more than','fewer than','less than','greater than','inequality'],
+ ['interpret','interpretation','meaning','means','context','explain'],
+ ['empirical','68','95','99.7','68-95-99.7'],
+ ['independent','independence'],
+ ['discrete','continuous','countable']
+];
+var WTITLES={dist:['Interactive: pick an event, see which bars count','probability distribution histogram bars at least at most more than fewer than'],
+ transform:['Interactive: transform it, Y = a + bX','linear transformation add multiply mean standard deviation shift scale'],
+ combine:['Interactive: combine two random variables','sum difference independent variances add mean standard deviation'],
+ binom:['Interactive: binomial explorer','binomial n p binompdf binomcdf probability histogram'],
+ normal:['Interactive: normal curve calculator','normal normalcdf invnorm z-score percentile area empirical rule 68 95 99.7']};
+var RSEL='.ideas>li, .watch>li, section.sec, .callout, .widget';
+var SIDX={}, lastHits=[];
+state.q=''; state.scope=null; state.back=false;
+
+function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[−–—]/g,'-').replace(/\s+/g,' ').trim(); }
+function plain(html){ var d=document.createElement('div'); d.innerHTML=String(html).replace(/<\/(sub|sup)>/g,'').replace(/<(sub|sup)>/g,'').replace(/<[^>]+>/g,' '); return d.textContent.replace(/\s+/g,' ').trim(); }
+function words(s){ return norm(s).split(/[^a-z0-9σμ².]+/).map(function(w){ return w.replace(/^\.+|\.+$/g,''); }).filter(Boolean); }
+function buildIndex(path){
+  var P=PATHS[path], out=[];
+  P.topics.forEach(function(k){
+    var t=TBYKEY[k];
+    out.push({view:k,mode:'review',idx:-1,kind:'Notes',where:t.num,title:t.num+' '+t.title,
+      text:plain((path==='quiz'&&t.blurbQuiz?t.blurbQuiz:t.blurb)+' '+(t.objectives||[]).filter(function(o){ return !(path==='quiz'&&o.indexOf('TEST:')===0); }).join(' ').replace(/TEST:/g,''))});
+    var box=document.createElement('div'); box.innerHTML=t.review;
+    box.querySelectorAll(path==='quiz'?'.test-only':'.quiz-only').forEach(function(e){ e.remove(); });
+    box.querySelectorAll(RSEL).forEach(function(el,i){
+      var title='', text;
+      if(el.classList.contains('widget')){ var w=WTITLES[el.dataset.widget]||['Interactive','']; title=w[0]; text=w[1]; }
+      else {
+        if(el.matches('section.sec')&&el.querySelector('.ideas,.watch')) return;   // its items are indexed one by one
+        text=plain(el.innerHTML);
+        var sec=el.closest('section.sec'), h2=sec&&sec.querySelector('h2'), h2t=h2?plain(h2.innerHTML):'';
+        if(el.matches('section.sec')) title=h2t;
+        else if(el.matches('.ideas>li')){ var c=el.querySelector('.code'); var cc=el.querySelector('div'); if(cc) text=plain(cc.innerHTML).replace(/^Test only\s*/,''); var lead=text.split(/(?<=[.:])\s/)[0]; if(lead.length>80) lead=lead.slice(0,lead.lastIndexOf(' ',78))+'…'; title=(c?plain(c.innerHTML)+': ':'')+lead; }
+        else if(el.matches('.watch>li')){ var st=el.querySelector('strong'); title='Watch out: '+(st?plain(st.innerHTML).replace(/\.$/,''):''); }
+        else { var s1=el.querySelector('strong'); title=s1?plain(s1.innerHTML).replace(/\.$/,''):text.slice(0,60); }
+        text=text.replace(/^Test only\s*/,'');
+      }
+      out.push({view:k,mode:'review',idx:i,kind:'Notes',where:t.num,title:title,text:text});
+    });
+    qList(t,path).forEach(function(q,n){
+      out.push({view:k,mode:'practice',qid:q.id,kind:'Practice',where:t.num,title:'Question '+(n+1)+(q.tag?' · '+plain(q.tag):''),
+        text:plain(q.q),more:plain((q.opts||[]).join(' ')+' '+(q.why||'')+' '+(q.model||''))});
+    });
+  });
+  P.mix.questions.forEach(function(q,n){
+    out.push({view:'mix',mode:'practice',qid:q.id,kind:'Practice',where:'Mixed review',title:'Question '+(n+1)+(q.tag?' · '+plain(q.tag):''),
+      text:plain(q.q),more:plain((q.opts||[]).join(' ')+' '+(q.why||'')+' '+(q.model||''))});
+  });
+  out.forEach(function(r){ r.nt=norm(r.title); r.nx=norm(r.text); r.nm=norm(r.more||''); r.wt=words(r.title); r.wx=words(r.text+' '+(r.more||'')); });
+  return out;
+}
+function stem(w){ return w.length>4?w.replace(/(ings|ing|ies|es|ed|s)$/,''):w; }
+/* every way a query word could appear in the notes */
+function variants(w){
+  var v=[w];
+  SYN.forEach(function(g){ if(g.indexOf(w)>=0) v=v.concat(g); });
+  return v;
+}
+function hasWord(list,w){
+  if(w.length<2) return list.indexOf(w)>=0;
+  var s=stem(w);
+  for(var i=0;i<list.length;i++){ var d=list[i]; if(d===w||d.indexOf(s)===0) return true; }
+  return false;
+}
+function termScore(r,w){
+  var best=0;
+  variants(w).forEach(function(v){
+    if(v.indexOf(' ')>=0||/[^a-z0-9]/.test(v)){ if(r.nt.indexOf(v)>=0) best=Math.max(best,3); else if(r.nx.indexOf(v)>=0) best=Math.max(best,1.2); else if(r.nm.indexOf(v)>=0) best=Math.max(best,.5); }
+    else { if(hasWord(r.wt,v)) best=Math.max(best,v===w?3:2.5); else if(hasWord(r.wx,v)) best=Math.max(best,v===w?1:.8); }
+  });
+  return best;
+}
+function search(q,path){
+  var idx=SIDX[path]||(SIDX[path]=buildIndex(path));
+  var all=words(q), terms=all.filter(function(w){ return !STOP[w]; });
+  if(!terms.length) terms=all;
+  if(!terms.length) return [];
+  var phrase=norm(q), res=[];
+  idx.forEach(function(r){
+    var sc=0, hit=0;
+    terms.forEach(function(w){ var s=termScore(r,w); if(s){ hit++; sc+=s; } });
+    if(!hit) return;
+    if(phrase.length>3&&(r.nt.indexOf(phrase)>=0)) sc+=4; else if(phrase.length>3&&r.nx.indexOf(phrase)>=0) sc+=2;
+    if(r.kind==='Notes') sc+=.3;
+    res.push({r:r,sc:sc,hit:hit});
+  });
+  var full=res.filter(function(x){ return x.hit===terms.length; });
+  var list=full.length?full:res;          // if no result matches every word, show the closest ones
+  list.sort(function(a,b){ return b.hit-a.hit||b.sc-a.sc; });
+  lastHits=list.slice(0,40).map(function(x){ return x.r; });
+  lastHits.partial=!full.length&&list.length>0; lastHits.terms=terms;
+  return lastHits;
+}
+function snippet(r,terms){
+  var src=r.text, low=norm(src), pos=-1;
+  var vs=[]; terms.forEach(function(w){ vs=vs.concat(variants(w).map(function(v){ return v.length>4&&v.indexOf(' ')<0?stem(v):v; })); });
+  vs.forEach(function(v){ var p=low.indexOf(v); if(p>=0&&(pos<0||p<pos)) pos=p; });
+  if(pos<0&&r.more){ src=r.more; low=norm(src); vs.forEach(function(v){ var p=low.indexOf(v); if(p>=0&&(pos<0||p<pos)) pos=p; }); }
+  if(pos<0) pos=0;
+  var a=Math.max(0,pos-60), b=Math.min(src.length,a+190);
+  if(a>0){ var sp=src.indexOf(' ',a); if(sp>0&&sp<pos) a=sp+1; }
+  var cut=(a>0?'…':'')+src.slice(a,b)+(b<src.length?'…':'');
+  return mark(cut,vs);
+}
+function mark(text,vs){
+  /* escape first, then wrap whole-word matches (case-insensitive) in <mark> */
+  var good=vs.filter(function(v){ return v.length>1; }).map(function(v){ return esc(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); });
+  var h=esc(text);
+  if(!good.length) return h;
+  good.sort(function(x,y){ return y.length-x.length; });
+  var re=new RegExp('(^|[^A-Za-z0-9])('+good.join('|')+')([A-Za-z]*)','gi');
+  return h.replace(re,function(m,pre,w,rest){ return pre+'<mark>'+w+rest+'</mark>'; });
+}
+var CHIPS=['binomial','standard deviation','at least','normalcdf','percentile','valid distribution','combining','z-score','interpret the mean','continuous'];
+function searchHTML(){
+  if(!state.scope) state.scope=state.path||'test';
+  var h='<div class="page"><h1 style="font-size:clamp(1.9rem,5vw,2.6rem);margin-bottom:6px">Search the review hub</h1>'+
+   '<p class="home-lede">Type a topic, a word from a problem, or a calculator command. Results come from the notes, the interactives, and the practice questions.</p>'+
+   '<div class="srch-box"><label for="srch" class="sr-only" style="position:absolute;left:-9999px">Search</label><input type="search" id="srch" autocomplete="off" spellcheck="false" placeholder="Try “binomial” or “at least”" value="'+esc(state.q)+'" aria-describedby="srch-count"></div>'+
+   '<div class="seg" role="group" aria-label="What are you studying for?">'+
+   '<button data-act="scope" data-scope="quiz" aria-pressed="'+(state.scope==='quiz')+'">Quiz: 2.8, 2.9, 2.11</button>'+
+   '<button data-act="scope" data-scope="test" aria-pressed="'+(state.scope==='test')+'">Test: 2.8–2.11</button></div>'+
+   '<div id="srch-res"></div></div>';
+  return h;
+}
+function drawHits(){
+  var box=document.getElementById('srch-res'); if(!box) return;
+  var q=state.q.trim(), h='';
+  if(!q){
+    h='<p class="srch-count" id="srch-count">Popular searches</p><div class="chips">';
+    CHIPS.forEach(function(c){ if(search(c,state.scope).length) h+='<button class="chip" data-act="chip" data-q="'+esc(c)+'">'+esc(c)+'</button>'; });
+    lastHits=[];
+    box.innerHTML=h+'</div>'; return;
+  }
+  var hits=search(q,state.scope), n=hits.length;
+  if(!n){
+    var other=state.scope==='quiz'?search(q,'test').length:0; lastHits=[];
+    h='<p class="srch-count" id="srch-count" role="status">No matches for “'+esc(q)+'”.</p>';
+    if(other) h+='<div class="callout"><p>That shows up in <strong>test prep</strong> but isn’t on the quiz. <button class="link" data-act="scope" data-scope="test">Search test topics</button></p></div>';
+    else h+='<p class="fine">Try a shorter word, like “binomial”, “mean”, or “normal”.</p>';
+    box.innerHTML=h; return;
+  }
+  var more=state.scope==='quiz'?search(q,'test'):null;
+  if(more){ var moreN=more.partial?0:more.length; lastHits=hits; if(moreN>(hits.partial?0:n)) var moreMsg='<div class="callout"><p>Test prep has more on this, including topics that aren’t on the quiz. <button class="link" data-act="scope" data-scope="test">Search test topics</button></p></div>'; }
+  h=(moreMsg||'')+'<p class="srch-count" id="srch-count" role="status">'+(hits.partial?'No result has every word. Closest matches: ':'')+n+(n===40?'+':'')+' result'+(n===1?'':'s')+' in '+(state.scope==='quiz'?'quiz':'test')+' prep</p><ul class="hits">';
+  hits.forEach(function(r,i){
+    h+='<li><button class="hit" data-act="hit" data-i="'+i+'"><span class="k'+(r.kind==='Practice'?' pr':'')+'">'+esc(r.where)+' · '+r.kind+'</span><span class="t">'+mark(r.title,[].concat.apply([],hits.terms.map(variants)))+'</span><span class="s">'+snippet(r,hits.terms)+'</span></button></li>';
+  });
+  box.innerHTML=h+'</ul>';
+}
+function focusSearch(){ var si=document.getElementById('srch'); if(si){ try{ si.focus({preventScroll:true}); si.setSelectionRange(si.value.length,si.value.length); }catch(e){} } }
+function openHit(r){
+  if(!r) return;
+  state.path=state.scope; state.view=r.view; state.mode=r.mode; state.back=true;
+  render(false);
+  var el=null;
+  if(r.qid) el=document.getElementById('q-'+r.qid);
+  else if(r.idx>=0){ var rb=main.querySelector('.review-body'); if(rb) el=rb.querySelectorAll(RSEL)[r.idx]; }
+  if(!el){ window.scrollTo(0,0); try{ main.focus({preventScroll:true}); }catch(e){} return; }
+  if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex','-1');
+  el.scrollIntoView({block:'center'});
+  try{ el.focus({preventScroll:true}); }catch(e){}
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+document.addEventListener('input',function(e){ if(e.target.id==='srch'){ state.q=e.target.value; drawHits(); } });
+document.addEventListener('keydown',function(e){
+  if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||''))&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); state.view='search'; state.back=false; render(false); var si=document.getElementById('srch'); if(si){ si.focus(); si.select(); } }
+  if(e.key==='Enter'&&e.target.id==='srch'&&lastHits[0]){ openHit(lastHits[0]); }
+});
+
 function render(scroll){
   rail.innerHTML=railHTML();
-  if(state.view==='home'||!state.path) main.innerHTML=homeHTML();
+  if(state.view==='search') main.innerHTML=searchHTML();
+  else if(state.view==='home'||!state.path) main.innerHTML=homeHTML();
   else if(state.view==='path') main.innerHTML=pathHTML();
   else if(state.view==='mix') main.innerHTML=mixedHTML();
   else main.innerHTML=topicHTML(TBYKEY[state.view]);
   main.querySelectorAll(state.path==='quiz'?'.test-only':'.quiz-only').forEach(function(e){ e.remove(); });
   main.querySelectorAll('[data-widget]').forEach(function(w){ var f=WIDGETS[w.dataset.widget]; if(f) f(w); });
+  if(state.view==='search') drawHits();
+  else if(state.back){ var bk=document.createElement('p'); bk.className='back-srch'; bk.innerHTML='<button class="link" data-act="go" data-view="search">← Back to search results for “'+esc(state.q)+'”</button>'; main.prepend(bk); }
   refreshStatus();
   if(scroll!==false){ window.scrollTo(0,0); try{ main.focus({preventScroll:true}); }catch(e){} }
 }
@@ -1072,8 +1285,12 @@ document.addEventListener('click',function(e){
     var v=t.dataset.view;
     if(v==='home'){ state.path=null; }
     else if(t.dataset.path){ state.path=t.dataset.path; }
-    state.view=v; state.mode='review'; render();
+    state.view=v; state.mode='review'; state.back=false; render();
+    if(v==='search') focusSearch();
   }
+  else if(act==='scope'){ state.scope=t.dataset.scope; main.querySelectorAll('[data-act="scope"]').forEach(function(b){ b.setAttribute('aria-pressed',String(b===t)); }); drawHits(); }
+  else if(act==='chip'){ state.q=t.dataset.q; var si=document.getElementById('srch'); if(si){ si.value=state.q; si.focus(); } drawHits(); }
+  else if(act==='hit'){ openHit(lastHits[+t.dataset.i]); }
   else if(act==='mode'){ state.mode=t.dataset.mode; render(false); var tb=main.querySelector('.tabs'); if(tb) tb.scrollIntoView(); }
   else if(act==='pick'){ var i=+t.dataset.i, q=QINDEX[qid].q; progress[qid]={choice:i,correct:i===q.correct}; commit(qid); }
   else if(act==='retry'){ delete progress[qid]; commit(qid,true); }
