@@ -127,7 +127,7 @@ insert into jp_banks(id, title, data) values ('unit2b', 'Unit 2b Review', $j${
     "a": ["Normal approximation: X ≈ N(12.768, 3.505)",
           "Normal distribution, μ = 12.768, σ = 3.505",
           "P(X > 15) ≈ 0.262"],
-    "note": "The key uses the normal approximation (0.262). The exact binomial answer, 1 − binomcdf(n = 336, p = 0.038, k = 15), is about 0.213. Decide ahead of time whether you will accept it."}
+    "note": "The key uses the normal approximation: Normal, μ = 12.768, σ = 3.505, P(X > 15) ≈ 0.262. The exact binomial answer is Binomial, n = 336, p = 0.038, P(X > 15) ≈ 0.213. Decide ahead of time whether you will accept it."}
   ]}
 ]}$j$::jsonb)
 on conflict (id) do update set title = excluded.title, data = excluded.data, updated_at = now();
