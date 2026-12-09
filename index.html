@@ -214,6 +214,7 @@ input[type="range"]{accent-color:var(--blue-ink);width:160px;max-width:100%}
 .ctrl .val{font-variant-numeric:tabular-nums;font-weight:700;min-width:2.6em;display:inline-block}
 .bar-in{fill:var(--orange)}
 .bar-out{fill:var(--seg-yes);opacity:.45}
+.ncurve{fill:none;stroke:var(--blue-ink);stroke-width:3;stroke-linejoin:round}
 .curve{fill:none;stroke:var(--ink);stroke-width:2}
 .shade{fill:var(--orange);opacity:.55}
 .emp{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
@@ -420,8 +421,8 @@ var TOPICS=[
 {
  key:'t210', num:'2.10', short:'The binomial distribution',
  title:'The binomial distribution',
- blurb:'Recognize a binomial setting, then find probabilities, the mean, and the standard deviation.',
- objectives:['Decide whether a setting is binomial, and say why.','Calculate binomial probabilities with the formula or a calculator, showing the parameters.','Calculate and interpret the mean and standard deviation of a binomial random variable.'],
+ blurb:'Recognize a binomial setting, find probabilities, the mean, and the standard deviation, and check Large Counts before using a normal model.',
+ objectives:['Decide whether a setting is binomial, and say why.','Calculate binomial probabilities with the formula or a calculator, showing the parameters.','Calculate and interpret the mean and standard deviation of a binomial random variable.','Check the Large Counts condition, then use a normal distribution to approximate a binomial distribution.'],
  review:
  '<section class="sec"><h2>The big ideas</h2><ul class="ideas wide">'+
  '<li><span class="code">Setting</span><div>A <strong>binomial setting</strong> has: <strong>B</strong>inary outcomes on each trial (success or failure), <strong>I</strong>ndependent trials, a fixed <strong>N</strong>umber of trials n, and the <strong>S</strong>ame probability of success p on every trial (BINS).</div></li>'+
@@ -437,12 +438,21 @@ var TOPICS=[
  '<tr><td>P(X ≥ k)</td><td>1 − binomcdf(n, p, k − 1)</td></tr>'+
  '<tr><td>P(X &gt; k)</td><td>1 − binomcdf(n, p, k)</td></tr>'+
  '</tbody></table></div><div class="callout"><p><strong>Calculator syntax alone isn’t enough.</strong> Name the distribution and its parameters, then write the probability you want. For example: “X is binomial with n = 5 and p = 0.7. P(X ≥ 4) = 1 − P(X ≤ 3) ≈ 0.528.” If you write a calculator command, label each input.</p></div></section>'+
+ '<section class="sec"><h2>When can a normal distribution model a binomial?</h2><ul class="ideas wide">'+
+ '<li><span class="code">Large Counts</span><div>A binomial distribution is approximately normal when <strong>np ≥ 10 and n(1 − p) ≥ 10</strong>: at least 10 expected successes <em>and</em> at least 10 expected failures.</div></li>'+
+ '<li><span class="code">Model</span><div>When Large Counts is met, X is approximately <strong>N(np, √(np(1 − p)))</strong>. The normal model uses the binomial mean and standard deviation.</div></li>'+
+ '<li><span class="code">Why</span><div>With plenty of expected successes and failures, the binomial histogram is close to symmetric and bell-shaped. When either count is small, the histogram is skewed and a normal curve fits badly.</div></li>'+
+ '<li><span class="code">Show it</span><div>Check the condition with the numbers, name the model, then find the area. For example, with n = 336 and p = 0.038: “np = 336(0.038) = 12.768 ≥ 10 and n(1 − p) = 336(0.962) = 323.232 ≥ 10, so X is approximately N(12.768, 3.505).” Then P(X &gt; 15) ≈ normalcdf(lower = 15, upper = ∞, μ = 12.768, σ = 3.505) ≈ 0.262.</div></li>'+
+ '</ul><div class="callout"><p><strong>Large Counts doesn’t make something binomial.</strong> Check BINS first to decide whether X is binomial. Large Counts only tells you whether a normal curve is a good approximation of that binomial distribution. If it fails, use binompdf or binomcdf instead.</p></div></section>'+
  '<div class="widget" data-widget="binom"></div>'+
  '<section class="sec"><h2>Watch out for</h2><ul class="watch">'+
  '<li><strong>Off by one with “at least.”</strong> P(X ≥ 4) = 1 − P(X ≤ 3), not 1 − P(X ≤ 4).</li>'+
  '<li><strong>No fixed number of trials.</strong> “Roll until you get a 6” counts trials, not successes, so it isn’t binomial.</li>'+
  '<li><strong>Wrong SD formula.</strong> σ = √(np(1 − p)). Leaving out (1 − p) or forgetting the square root are common slips.</li>'+
  '<li><strong>Checking conditions without context.</strong> Say what a success is, what n and p are, and why the trials are independent in this problem.</li>'+
+ '<li><strong>Checking only np.</strong> Large Counts needs both np ≥ 10 <em>and</em> n(1 − p) ≥ 10. With n = 300 and p = 0.97, np = 291 but n(1 − p) = 9, so the normal model doesn’t fit.</li>'+
+ '<li><strong>Saying “n is large” without numbers.</strong> Show both calculations, like “np = 12.768 ≥ 10 and n(1 − p) = 323.232 ≥ 10.”</li>'+
+ '<li><strong>Using Large Counts to show it’s binomial.</strong> BINS decides whether X is binomial. Large Counts only decides whether a normal model is a reasonable approximation.</li>'+
  '</ul></section>',
  questions:[
   {id:'t210-1',type:'mc',tag:'2.10 · Binomial setting',
@@ -472,7 +482,23 @@ var TOPICS=[
   {id:'t210-7',type:'written',tag:'2.10 · Full problem',
    q:'<p>A quiz has 10 multiple-choice questions, each with 4 choices. A student guesses randomly on every question. Let X = the number of correct answers. (a) Explain why X is binomial. (b) Find P(X ≥ 6). (c) Find the mean of X and interpret it.</p>',
    model:'<p><strong>(a)</strong> Each question is a success (correct) or failure; random guesses are independent from question to question; there are n = 10 questions; and p = 1/4 = 0.25 on every question.</p><p class="work"><strong>(b)</strong> X is binomial with n = 10, p = 0.25.<br>P(X ≥ 6) = 1 − P(X ≤ 5) = 1 − binomcdf(n = 10, p = 0.25, k = 5) ≈ 0.0197</p><p><strong>(c)</strong> μ<sub>X</sub> = np = 10(0.25) = 2.5. If many, many students guessed on this whole quiz, they would average about 2.5 correct answers.</p>',
-   checklist:['Checked all four conditions in context (success/failure, independent, n = 10, p = 0.25)','Wrote P(X ≥ 6) = 1 − P(X ≤ 5), not 1 − P(X ≤ 6)','Got about 0.0197 with parameters labeled','Found 2.5 and interpreted it as a long-run average']}
+   checklist:['Checked all four conditions in context (success/failure, independent, n = 10, p = 0.25)','Wrote P(X ≥ 6) = 1 − P(X ≤ 5), not 1 − P(X ≤ 6)','Got about 0.0197 with parameters labeled','Found 2.5 and interpreted it as a long-run average']},
+  {id:'t210-8',type:'mc',tag:'2.10 · Large Counts',
+   q:'X is binomial in each setting below. For which one is it reasonable to use a normal distribution to approximate the distribution of X?',
+   opts:['n = 40, p = 0.20','n = 200, p = 0.04','n = 100, p = 0.15','n = 500, p = 0.99'],correct:2,
+   why:'<p class="work">n = 100, p = 0.15: np = 15 ≥ 10 and n(1 − p) = 85 ≥ 10 ✓</p><p>The others each fail one count: 40(0.20) = 8, 200(0.04) = 8, and 500(1 − 0.99) = 5. A large n isn’t enough when p is close to 0 or 1.</p>'},
+  {id:'t210-9',type:'mc',tag:'2.10 · Large Counts',
+   q:'In a factory, 97% of parts pass inspection. For a random sample of 300 parts, a student writes: “np = 300(0.97) = 291 ≥ 10, so the number that pass is approximately normal.” What’s wrong?',
+   opts:['Nothing. One count of at least 10 is enough.','The student also needs n(1 − p) = 300(0.03) = 9 ≥ 10. It fails, so a normal model isn’t appropriate.','Large Counts requires n ≥ 30 instead.','Large Counts only applies when p = 0.5.'],correct:1,
+   why:'<p>Large Counts needs at least 10 expected successes <strong>and</strong> at least 10 expected failures. Only 9 failures are expected, so the distribution is noticeably skewed left and a normal curve won’t fit well. Use binomcdf instead.</p>'},
+  {id:'t210-10',type:'mc',tag:'2.10 + 2.11 · Normal approximation',
+   q:'25% of customers at a café buy dessert, independently. Of the next 200 customers, use a normal approximation to find the probability that <strong>at least 60</strong> buy dessert.',
+   opts:['About 0.051','About 0.949','About 0.079','About 0.250'],correct:0,
+   why:'<p class="work">np = 200(0.25) = 50 ≥ 10 and n(1 − p) = 200(0.75) = 150 ≥ 10, so X is approximately normal.<br>μ = 50, σ = √(200 · 0.25 · 0.75) = √37.5 ≈ 6.124, so X ≈ N(50, 6.124)<br>z = (60 − 50) ÷ 6.124 ≈ 1.63<br>P(X ≥ 60) ≈ normalcdf(lower = 60, upper = ∞, μ = 50, σ = 6.124) ≈ 0.051</p><p>0.949 is the left tail. 0.079 uses σ = √(np) = √50, which leaves out (1 − p).</p>'},
+  {id:'t210-11',type:'written',tag:'2.10 + 2.11 · Full problem',
+   q:'<p>A website finds that 4% of visitors click on a certain ad, and visitors act independently. Let X = the number of the next 400 visitors who click the ad. (a) Show that the Large Counts condition is met. (b) Use a normal distribution to approximate P(X ≤ 10).</p>',
+   model:'<p class="work"><strong>(a)</strong> np = 400(0.04) = 16 ≥ 10 and n(1 − p) = 400(0.96) = 384 ≥ 10, so the distribution of X is approximately normal.</p><p class="work"><strong>(b)</strong> μ = np = 16, σ = √(400 · 0.04 · 0.96) = √15.36 ≈ 3.919, so X ≈ N(16, 3.919)<br>z = (10 − 16) ÷ 3.919 ≈ −1.53<br>P(X ≤ 10) ≈ normalcdf(lower = −∞, upper = 10, μ = 16, σ = 3.919) ≈ 0.063</p>',
+   checklist:['Calculated both np = 16 and n(1 − p) = 384 and compared each to 10','Used μ = 16 and σ = √(np(1 − p)) ≈ 3.919','Named the model N(16, 3.919)','Found a left-tail area of about 0.063 with the inputs labeled']}
  ]
 },
 {
@@ -488,6 +514,7 @@ var TOPICS=[
  '<li><span class="code">z-score</span><div><strong>z = (x − μ) ÷ σ</strong> tells how many standard deviations a value is from the mean, and in which direction. Positive means above the mean.</div></li>'+
  '<li><span class="code">Two jobs</span><div><strong>Value → area:</strong> find a probability with normalcdf or a table. <strong>Area → value:</strong> find a percentile with invNorm, or use x = μ + zσ.</div></li>'+
  '<li class="test-only"><span class="code">2.9 link</span><div><span class="tonly">Test only</span>If X and Y are independent and both normal, then X + Y and X − Y are normal too, with the mean and SD from the 2.9 rules.<span class="test-only"> A linear transformation Y = a + bX of a normal random variable is also normal.</span></div></li>'+
+ '<li class="test-only"><span class="code">2.10 link</span><div><span class="tonly">Test only</span>A binomial random variable is approximately normal when np ≥ 10 and n(1 − p) ≥ 10 (Large Counts). Then model it with N(np, √(np(1 − p))) and find areas as usual. See 2.10.</div></li>'+
  '</ul></section>'+
  '<div class="callout"><p><strong>Show your work the AP way.</strong> (1) Name the distribution and its parameters. (2) Show the boundary and the direction, with a sketch or a z-score. (3) Give the answer in context.</p><p class="work" style="margin-bottom:0">X = length of a randomly chosen song, X ~ N(210, 30) seconds.<br>P(X &gt; 240): z = (240 − 210) ÷ 30 = 1.00, and P(Z &gt; 1.00) ≈ 0.1587.<br>About 15.9% of songs are longer than 240 seconds.</p></div>'+
  '<div class="widget" data-widget="normal"></div>'+
@@ -760,6 +787,11 @@ function barChart(xs,ps,inFn,opts){
     if(opts.labels && n<=8) s+='<text x="'+cx+'" y="'+(B-h-6)+'" text-anchor="middle" class="lg">'+ps[i].toFixed(2)+'</text>';
     if(i%every===0||i===n-1) s+='<text x="'+cx+'" y="'+(B+17)+'" text-anchor="middle" class="tk">'+(opts.fmt?opts.fmt(x):x)+'</text>';
   });
+  if(opts.curve){
+    var d='';
+    for(var c=0;c<=200;c++){ var xv=xs[0]-0.5+(n)*c/200, py=Math.max(T,B-opts.curve(xv)/top*H); d+=(c?'L':'M')+(L+slot*(xv-xs[0]+0.5)).toFixed(1)+' '+py.toFixed(1); }
+    s+='<path d="'+d+'" class="ncurve"/>';
+  }
   if(typeof opts.mean==='number'){
     var mx=L+slot*(opts.meanIndex+0.5);
     s+='<path d="M'+mx+' '+(B+22)+' l-7 12 h14 z" fill="var(--blue-ink)"/><text x="'+mx+'" y="'+(B+48)+'" text-anchor="middle" class="lg">mean = '+opts.meanLabel+'</text>';
@@ -855,11 +887,12 @@ function widgetCombine(root){
 function widgetBinom(root){
   var n=5,p=0.7,op='ge',k=4;
   root.innerHTML='<div class="w-head"><h3>Binomial explorer</h3></div>'+
-   '<div class="ctrl"><label for="bn-n">n</label><input type="range" id="bn-n" min="1" max="30" step="1" value="'+n+'"><span class="val" id="bn-nv"></span>'+
+   '<div class="ctrl"><label for="bn-n">n</label><input type="range" id="bn-n" min="1" max="100" step="1" value="'+n+'"><span class="val" id="bn-nv"></span>'+
    '<label for="bn-p">p</label><input type="range" id="bn-p" min="0.05" max="0.95" step="0.05" value="'+p+'"><span class="val" id="bn-pv"></span></div>'+
    '<div class="ctrl"><label for="bn-op">Find P(X</label><select id="bn-op" aria-label="Comparison">'+opOptions(op)+'</select><select id="bn-k" aria-label="Value"></select><span style="font-weight:700">)</span></div>'+
+   '<label class="chk"><input type="checkbox" id="bn-nrm"> <span>Lay a normal curve over the bars (Large Counts)</span></label>'+
    '<svg id="bn-svg" viewBox="0 0 520 250" role="img"></svg><div class="w-out" id="bn-out" aria-live="polite"></div>';
-  var svg=root.querySelector('#bn-svg'), out=root.querySelector('#bn-out'), kSel=root.querySelector('#bn-k');
+  var svg=root.querySelector('#bn-svg'), out=root.querySelector('#bn-out'), kSel=root.querySelector('#bn-k'), nrm=false;
   function fillK(){ if(k>n) k=n; var h=''; for(var i=0;i<=n;i++) h+='<option'+(i===k?' selected':'')+'>'+i+'</option>'; kSel.innerHTML=h; }
   function cmd(){
     var P='n = '+n+', p = '+p;
@@ -873,13 +906,23 @@ function widgetBinom(root){
     root.querySelector('#bn-nv').textContent=n; root.querySelector('#bn-pv').textContent=p.toFixed(2);
     var xs=[],ps=[],sum=0,inc=[];
     for(var x=0;x<=n;x++){ xs.push(x); var v=binPmf(n,p,x); ps.push(v); if(opTest(op,x,k)){ sum+=v; inc.push(x); } }
-    svg.innerHTML=barChart(xs,ps,function(x){ return opTest(op,x,k); },{xlabel:'Number of successes, x'});
-    svg.setAttribute('aria-label','Binomial distribution with n = '+n+' and p = '+p.toFixed(2)+', '+inc.length+' bars highlighted');
     var mu=n*p, sd=Math.sqrt(n*p*(1-p));
+    svg.innerHTML=barChart(xs,ps,function(x){ return opTest(op,x,k); },{xlabel:'Number of successes, x',
+      curve:nrm&&sd>0?function(x){ var z=(x-mu)/sd; return Math.exp(-z*z/2)/(sd*Math.sqrt(2*Math.PI)); }:null});
+    svg.setAttribute('aria-label','Binomial distribution with n = '+n+' and p = '+p.toFixed(2)+', '+inc.length+' bars highlighted'+(nrm?', with a normal curve drawn over it':''));
     var h='<div class="calc">P(X '+esc(opSym(op))+' '+k+') ≈ '+f4(sum)+'</div>';
     if(inc.length>0&&inc.length<=3) h+='<div>'+inc.map(function(x){ return 'P(X = '+x+') = ('+n+' choose '+x+')('+p+')<sup>'+x+'</sup>('+(+(1-p).toFixed(2))+')<sup>'+(n-x)+'</sup> ≈ '+f4(binPmf(n,p,x)); }).join('<br>')+'</div>';
     h+='<div>Calculator: '+cmd()+'</div>';
     h+='<div class="calc" style="margin-top:6px">μ = np = '+(+mu.toFixed(3))+' · σ = √(np(1 − p)) ≈ '+f3(sd)+'</div>';
+    if(nrm){
+      var s1=+(n*p).toFixed(2), f1=+(n*(1-p)).toFixed(2), ok=n*p>=10-1e-9&&n*(1-p)>=10-1e-9;
+      h+='<div class="calc" style="margin-top:6px">Large Counts: np = '+s1+(s1>=10?' ≥ 10 ✓':' &lt; 10 ✗')+' and n(1 − p) = '+f1+(f1>=10?' ≥ 10 ✓':' &lt; 10 ✗')+'</div>';
+      if(ok){
+        var z=(k-mu)/sd, ap=op==='eq'?0:(op==='le'||op==='lt')?Phi(z):1-Phi(z);
+        var lo=(op==='le'||op==='lt')?'−∞':String(k), hi=(op==='le'||op==='lt')?String(k):'∞';
+        h+='<div>Met, so X is approximately N('+(+mu.toFixed(3))+', '+f3(sd)+'). '+(op==='eq'?'A normal model gives 0 for a single value, so use binompdf for “exactly”.':'Normal approximation: normalcdf(lower = '+lo+', upper = '+hi+', μ = '+(+mu.toFixed(3))+', σ = '+f3(sd)+') ≈ '+f4(ap)+'. Compare: the exact binomial answer is '+f4(sum)+'.')+'</div>';
+      } else h+='<div>Not met, so the normal curve doesn’t fit these bars well. Use the binomial calculation. Try raising n, or moving p toward 0.5.</div>';
+    }
     h+='<div>'+(Math.abs(p-0.5)<0.01?'With p = 0.5 the distribution is symmetric.':p<0.5?'With p below 0.5 the distribution is skewed right, less so as n grows.':'With p above 0.5 the distribution is skewed left, less so as n grows.')+'</div>';
     out.innerHTML=h;
   }
@@ -887,6 +930,7 @@ function widgetBinom(root){
   root.querySelector('#bn-p').addEventListener('input',function(e){ p=Math.round(+e.target.value*100)/100; draw(); });
   root.querySelector('#bn-op').addEventListener('change',function(e){ op=e.target.value; draw(); });
   kSel.addEventListener('change',function(e){ k=+e.target.value; draw(); });
+  root.querySelector('#bn-nrm').addEventListener('change',function(e){ nrm=e.target.checked; draw(); });
   fillK(); draw();
 }
 
@@ -1088,6 +1132,7 @@ var SYN=[
  ['interpret','interpretation','meaning','means','context','explain'],
  ['empirical','68','95','99.7','68-95-99.7'],
  ['independent','independence'],
+ ['large counts','normal approximation','approximation','approximate','approximately normal','np ≥ 10','n(1 - p) ≥ 10'],
  ['discrete','continuous','countable']
 ];
 var WTITLES={dist:['Interactive: pick an event, see which bars count','probability distribution histogram bars at least at most more than fewer than'],
@@ -1118,7 +1163,7 @@ function buildIndex(path){
         text=plain(el.innerHTML);
         var sec=el.closest('section.sec'), h2=sec&&sec.querySelector('h2'), h2t=h2?plain(h2.innerHTML):'';
         if(el.matches('section.sec')) title=h2t;
-        else if(el.matches('.ideas>li')){ var c=el.querySelector('.code'); var cc=el.querySelector('div'); if(cc) text=plain(cc.innerHTML).replace(/^Test only\s*/,''); var lead=text.split(/(?<=[.:])\s/)[0]; if(lead.length>80) lead=lead.slice(0,lead.lastIndexOf(' ',78))+'…'; title=(c?plain(c.innerHTML)+': ':'')+lead; }
+        else if(el.matches('.ideas>li')){ var c=el.querySelector('.code'); var cc=el.querySelector('div'); if(cc) text=plain(cc.innerHTML).replace(/^Test only\s*/,''); var lead=text.split(/(?<=[.:])\s/)[0].replace(/\s*:$/,'').replace(/\s+([.,])/g,'$1'); if(lead.length>80) lead=lead.slice(0,lead.lastIndexOf(' ',78))+'…'; title=(c?plain(c.innerHTML)+': ':'')+lead; }
         else if(el.matches('.watch>li')){ var st=el.querySelector('strong'); title='Watch out: '+(st?plain(st.innerHTML).replace(/\.$/,''):''); }
         else { var s1=el.querySelector('strong'); title=s1?plain(s1.innerHTML).replace(/\.$/,''):text.slice(0,60); }
         text=text.replace(/^Test only\s*/,'');
@@ -1199,7 +1244,7 @@ function mark(text,vs){
   var re=new RegExp('(^|[^A-Za-z0-9])('+good.join('|')+')([A-Za-z]*)','gi');
   return h.replace(re,function(m,pre,w,rest){ return pre+'<mark>'+w+rest+'</mark>'; });
 }
-var CHIPS=['binomial','standard deviation','at least','normalcdf','percentile','valid distribution','combining','z-score','interpret the mean','continuous'];
+var CHIPS=['binomial','standard deviation','at least','normalcdf','percentile','valid distribution','combining','z-score','interpret the mean','continuous','large counts'];
 function searchHTML(){
   if(!state.scope) state.scope=state.path||'test';
   var h='<div class="page"><h1 style="font-size:clamp(1.9rem,5vw,2.6rem);margin-bottom:6px">Search the review hub</h1>'+
