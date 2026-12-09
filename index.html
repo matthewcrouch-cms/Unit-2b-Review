@@ -422,7 +422,7 @@ var TOPICS=[
  key:'t210', num:'2.10', short:'The binomial distribution',
  title:'The binomial distribution',
  blurb:'Recognize a binomial setting, find probabilities, the mean, and the standard deviation, and check Large Counts before using a normal model.',
- objectives:['Decide whether a setting is binomial, and say why.','Calculate binomial probabilities with the formula or a calculator, showing the parameters.','Calculate and interpret the mean and standard deviation of a binomial random variable.','Check the Large Counts condition, then use a normal distribution to approximate a binomial distribution.'],
+ objectives:['Decide whether a setting is binomial, and say why.','Calculate binomial probabilities, showing the distribution, parameters, and probability statement.','Calculate and interpret the mean and standard deviation of a binomial random variable.','Check the Large Counts condition, then use a normal distribution to approximate a binomial distribution.'],
  review:
  '<section class="sec"><h2>The big ideas</h2><ul class="ideas wide">'+
  '<li><span class="code">Setting</span><div>A <strong>binomial setting</strong> has: <strong>B</strong>inary outcomes on each trial (success or failure), <strong>I</strong>ndependent trials, a fixed <strong>N</strong>umber of trials n, and the <strong>S</strong>ame probability of success p on every trial (BINS).</div></li>'+
@@ -431,19 +431,24 @@ var TOPICS=[
  '<li><span class="code">Mean, SD</span><div><strong>μ<sub>X</sub> = np</strong> and <strong>σ<sub>X</sub> = √(np(1 − p))</strong>.</div></li>'+
  '<li><span class="code">10% rule</span><div>When you sample <strong>without replacement</strong>, the trials aren’t exactly independent. You can treat them as independent if the sample is no more than 10% of the population (n ≤ 0.10N).</div></li>'+
  '</ul></section>'+
- '<section class="sec"><h2>Calculator commands</h2><div class="scroll"><table class="tbl plain"><thead><tr><th scope="col">You want</th><th scope="col">Use</th></tr></thead><tbody>'+
- '<tr><td>P(X = k)</td><td>binompdf(n, p, k)</td></tr>'+
- '<tr><td>P(X ≤ k)</td><td>binomcdf(n, p, k)</td></tr>'+
- '<tr><td>P(X &lt; k)</td><td>binomcdf(n, p, k − 1)</td></tr>'+
- '<tr><td>P(X ≥ k)</td><td>1 − binomcdf(n, p, k − 1)</td></tr>'+
- '<tr><td>P(X &gt; k)</td><td>1 − binomcdf(n, p, k)</td></tr>'+
- '</tbody></table></div><div class="callout"><p><strong>Calculator syntax alone isn’t enough.</strong> Name the distribution and its parameters, then write the probability you want. For example: “X is binomial with n = 5 and p = 0.7. P(X ≥ 4) = 1 − P(X ≤ 3) ≈ 0.528.” If you write a calculator command, label each input.</p></div></section>'+
+ '<section class="sec"><h2>Showing your work: four parts</h2><div class="scroll"><table class="tbl plain"><thead><tr><th scope="col">Part</th><th scope="col">Example</th></tr></thead><tbody>'+
+ '<tr><td>1. Distribution</td><td>Binomial</td></tr>'+
+ '<tr><td>2. Parameters</td><td>n = 5, p = 0.7</td></tr>'+
+ '<tr><td>3. Probability statement</td><td>P(X ≥ 4)</td></tr>'+
+ '<tr><td>4. Probability</td><td>≈ 0.528</td></tr>'+
+ '</tbody></table></div><p>All together: <strong>Binomial, n = 5, p = 0.7, P(X ≥ 4) ≈ 0.528.</strong></p>'+
+ '<div class="scroll"><table class="tbl plain"><thead><tr><th scope="col">The problem asks for</th><th scope="col">Write</th></tr></thead><tbody>'+
+ '<tr><td>exactly 4 makes</td><td>Binomial, n = 5, p = 0.7, P(X = 4) ≈ 0.360</td></tr>'+
+ '<tr><td>at most 3 makes</td><td>Binomial, n = 5, p = 0.7, P(X ≤ 3) ≈ 0.472</td></tr>'+
+ '<tr><td>fewer than 3 makes</td><td>Binomial, n = 5, p = 0.7, P(X &lt; 3) ≈ 0.163</td></tr>'+
+ '<tr><td>at least 4 makes</td><td>Binomial, n = 5, p = 0.7, P(X ≥ 4) ≈ 0.528</td></tr>'+
+ '</tbody></table></div><div class="callout"><p><strong>A number alone isn’t enough.</strong> Name the distribution and its parameters, then write the probability statement, then the probability. Read the inequality carefully: for a count, “fewer than 3” is P(X &lt; 3), which stops at 2.</p></div></section>'+
  '<section class="sec"><h2>When can a normal distribution model a binomial?</h2><ul class="ideas wide">'+
  '<li><span class="code">Large Counts</span><div>A binomial distribution is approximately normal when <strong>np ≥ 10 and n(1 − p) ≥ 10</strong>: at least 10 expected successes <em>and</em> at least 10 expected failures.</div></li>'+
  '<li><span class="code">Model</span><div>When Large Counts is met, X is approximately <strong>N(np, √(np(1 − p)))</strong>. The normal model uses the binomial mean and standard deviation.</div></li>'+
  '<li><span class="code">Why</span><div>With plenty of expected successes and failures, the binomial histogram is close to symmetric and bell-shaped. When either count is small, the histogram is skewed and a normal curve fits badly.</div></li>'+
- '<li><span class="code">Show it</span><div>Check the condition with the numbers, name the model, then find the area. For example, with n = 336 and p = 0.038: “np = 336(0.038) = 12.768 ≥ 10 and n(1 − p) = 336(0.962) = 323.232 ≥ 10, so X is approximately N(12.768, 3.505).” Then P(X &gt; 15) ≈ normalcdf(lower = 15, upper = ∞, μ = 12.768, σ = 3.505) ≈ 0.262.</div></li>'+
- '</ul><div class="callout"><p><strong>Large Counts doesn’t make something binomial.</strong> Check BINS first to decide whether X is binomial. Large Counts only tells you whether a normal curve is a good approximation of that binomial distribution. If it fails, use binompdf or binomcdf instead.</p></div></section>'+
+ '<li><span class="code">Show it</span><div>Check the condition with the numbers, name the model, then find the area. For example, with n = 336 and p = 0.038: “np = 336(0.038) = 12.768 ≥ 10 and n(1 − p) = 336(0.962) = 323.232 ≥ 10, so X is approximately N(12.768, 3.505).” Then: Normal, μ = 12.768, σ = 3.505, P(X &gt; 15) ≈ 0.262.</div></li>'+
+ '</ul><div class="callout"><p><strong>Large Counts doesn’t make something binomial.</strong> Check BINS first to decide whether X is binomial. Large Counts only tells you whether a normal curve is a good approximation of that binomial distribution. If it fails, find the probability with the binomial distribution instead.</p></div></section>'+
  '<div class="widget" data-widget="binom"></div>'+
  '<section class="sec"><h2>Watch out for</h2><ul class="watch">'+
  '<li><strong>Off by one with “at least.”</strong> P(X ≥ 4) = 1 − P(X ≤ 3), not 1 − P(X ≤ 4).</li>'+
@@ -466,7 +471,7 @@ var TOPICS=[
   {id:'t210-3',type:'mc',tag:'2.10 · Binomial probability',
    q:'Same player, 5 shots. What is the probability she makes <strong>at least 4</strong>?',
    opts:['0.360','0.832','0.528','0.472'],correct:2,
-   why:'<p class="work">P(X ≥ 4) = P(X = 4) + P(X = 5) = 0.360 + 0.168 = 0.528<br>or 1 − P(X ≤ 3) = 1 − binomcdf(n = 5, p = 0.7, k = 3) ≈ 0.528</p><p>0.832 is 1 − P(X = 5), which is P(X ≤ 4). 0.472 is P(X ≤ 3), the complement of the right answer.</p>'},
+   why:'<p class="work">P(X ≥ 4) = P(X = 4) + P(X = 5) = 0.360 + 0.168 = 0.528<br>All together: Binomial, n = 5, p = 0.7, P(X ≥ 4) ≈ 0.528</p><p>0.832 is 1 − P(X = 5), which is P(X ≤ 4). 0.472 is P(X ≤ 3), the complement of the right answer.</p>'},
   {id:'t210-4',type:'mc',tag:'2.10 · Mean and SD',
    q:'X is binomial with n = 50 and p = 0.2. What are the mean and standard deviation of X?',
    opts:['Mean 10, SD ≈ 2.83','Mean 10, SD 8','Mean 10, SD ≈ 3.16','Mean 40, SD ≈ 2.83'],correct:0,
@@ -481,8 +486,8 @@ var TOPICS=[
    why:'<p>Sampling without replacement makes the trials slightly dependent. Since 15 ≤ 0.10(1,200) = 120, the dependence is small enough to ignore, so the binomial model is a good approximation.</p>'},
   {id:'t210-7',type:'written',tag:'2.10 · Full problem',
    q:'<p>A quiz has 10 multiple-choice questions, each with 4 choices. A student guesses randomly on every question. Let X = the number of correct answers. (a) Explain why X is binomial. (b) Find P(X ≥ 6). (c) Find the mean of X and interpret it.</p>',
-   model:'<p><strong>(a)</strong> Each question is a success (correct) or failure; random guesses are independent from question to question; there are n = 10 questions; and p = 1/4 = 0.25 on every question.</p><p class="work"><strong>(b)</strong> X is binomial with n = 10, p = 0.25.<br>P(X ≥ 6) = 1 − P(X ≤ 5) = 1 − binomcdf(n = 10, p = 0.25, k = 5) ≈ 0.0197</p><p><strong>(c)</strong> μ<sub>X</sub> = np = 10(0.25) = 2.5. If many, many students guessed on this whole quiz, they would average about 2.5 correct answers.</p>',
-   checklist:['Checked all four conditions in context (success/failure, independent, n = 10, p = 0.25)','Wrote P(X ≥ 6) = 1 − P(X ≤ 5), not 1 − P(X ≤ 6)','Got about 0.0197 with parameters labeled','Found 2.5 and interpreted it as a long-run average']},
+   model:'<p><strong>(a)</strong> Each question is a success (correct) or failure; random guesses are independent from question to question; there are n = 10 questions; and p = 1/4 = 0.25 on every question.</p><p class="work"><strong>(b)</strong> Binomial, n = 10, p = 0.25, P(X ≥ 6) ≈ 0.0197</p><p><strong>(c)</strong> μ<sub>X</sub> = np = 10(0.25) = 2.5. If many, many students guessed on this whole quiz, they would average about 2.5 correct answers.</p>',
+   checklist:['Checked all four conditions in context (success/failure, independent, n = 10, p = 0.25)','Named the distribution and parameters: binomial, n = 10, p = 0.25','Wrote the probability statement P(X ≥ 6), which includes 6, and got about 0.0197','Found 2.5 and interpreted it as a long-run average']},
   {id:'t210-8',type:'mc',tag:'2.10 · Large Counts',
    q:'X is binomial in each setting below. For which one is it reasonable to use a normal distribution to approximate the distribution of X?',
    opts:['n = 40, p = 0.20','n = 200, p = 0.04','n = 100, p = 0.15','n = 500, p = 0.99'],correct:2,
@@ -490,15 +495,15 @@ var TOPICS=[
   {id:'t210-9',type:'mc',tag:'2.10 · Large Counts',
    q:'In a factory, 97% of parts pass inspection. For a random sample of 300 parts, a student writes: “np = 300(0.97) = 291 ≥ 10, so the number that pass is approximately normal.” What’s wrong?',
    opts:['Nothing. One count of at least 10 is enough.','The student also needs n(1 − p) = 300(0.03) = 9 ≥ 10. It fails, so a normal model isn’t appropriate.','Large Counts requires n ≥ 30 instead.','Large Counts only applies when p = 0.5.'],correct:1,
-   why:'<p>Large Counts needs at least 10 expected successes <strong>and</strong> at least 10 expected failures. Only 9 failures are expected, so the distribution is noticeably skewed left and a normal curve won’t fit well. Use binomcdf instead.</p>'},
+   why:'<p>Large Counts needs at least 10 expected successes <strong>and</strong> at least 10 expected failures. Only 9 failures are expected, so the distribution is noticeably skewed left and a normal curve won’t fit well. Use the binomial distribution instead.</p>'},
   {id:'t210-10',type:'mc',tag:'2.10 + 2.11 · Normal approximation',
    q:'25% of customers at a café buy dessert, independently. Of the next 200 customers, use a normal approximation to find the probability that <strong>at least 60</strong> buy dessert.',
    opts:['About 0.051','About 0.949','About 0.079','About 0.250'],correct:0,
-   why:'<p class="work">np = 200(0.25) = 50 ≥ 10 and n(1 − p) = 200(0.75) = 150 ≥ 10, so X is approximately normal.<br>μ = 50, σ = √(200 · 0.25 · 0.75) = √37.5 ≈ 6.124, so X ≈ N(50, 6.124)<br>z = (60 − 50) ÷ 6.124 ≈ 1.63<br>P(X ≥ 60) ≈ normalcdf(lower = 60, upper = ∞, μ = 50, σ = 6.124) ≈ 0.051</p><p>0.949 is the left tail. 0.079 uses σ = √(np) = √50, which leaves out (1 − p).</p>'},
+   why:'<p class="work">np = 200(0.25) = 50 ≥ 10 and n(1 − p) = 200(0.75) = 150 ≥ 10, so X is approximately normal.<br>μ = 50, σ = √(200 · 0.25 · 0.75) = √37.5 ≈ 6.124, so X ≈ N(50, 6.124)<br>z = (60 − 50) ÷ 6.124 ≈ 1.63<br>Normal, μ = 50, σ = 6.124, P(X ≥ 60) ≈ 0.051</p><p>0.949 is the left tail. 0.079 uses σ = √(np) = √50, which leaves out (1 − p).</p>'},
   {id:'t210-11',type:'written',tag:'2.10 + 2.11 · Full problem',
    q:'<p>A website finds that 4% of visitors click on a certain ad, and visitors act independently. Let X = the number of the next 400 visitors who click the ad. (a) Show that the Large Counts condition is met. (b) Use a normal distribution to approximate P(X ≤ 10).</p>',
-   model:'<p class="work"><strong>(a)</strong> np = 400(0.04) = 16 ≥ 10 and n(1 − p) = 400(0.96) = 384 ≥ 10, so the distribution of X is approximately normal.</p><p class="work"><strong>(b)</strong> μ = np = 16, σ = √(400 · 0.04 · 0.96) = √15.36 ≈ 3.919, so X ≈ N(16, 3.919)<br>z = (10 − 16) ÷ 3.919 ≈ −1.53<br>P(X ≤ 10) ≈ normalcdf(lower = −∞, upper = 10, μ = 16, σ = 3.919) ≈ 0.063</p>',
-   checklist:['Calculated both np = 16 and n(1 − p) = 384 and compared each to 10','Used μ = 16 and σ = √(np(1 − p)) ≈ 3.919','Named the model N(16, 3.919)','Found a left-tail area of about 0.063 with the inputs labeled']}
+   model:'<p class="work"><strong>(a)</strong> np = 400(0.04) = 16 ≥ 10 and n(1 − p) = 400(0.96) = 384 ≥ 10, so the distribution of X is approximately normal.</p><p class="work"><strong>(b)</strong> μ = np = 16, σ = √(400 · 0.04 · 0.96) = √15.36 ≈ 3.919, so X ≈ N(16, 3.919)<br>z = (10 − 16) ÷ 3.919 ≈ −1.53<br>Normal, μ = 16, σ = 3.919, P(X ≤ 10) ≈ 0.063</p>',
+   checklist:['Calculated both np = 16 and n(1 − p) = 384 and compared each to 10','Used μ = 16 and σ = √(np(1 − p)) ≈ 3.919','Named the model N(16, 3.919)','Wrote Normal, μ = 16, σ = 3.919, P(X ≤ 10) and got about 0.063']}
  ]
 },
 {
@@ -512,18 +517,18 @@ var TOPICS=[
  '<li><span class="code">Area</span><div>Probability is <strong>area under the curve</strong>. The total area is 1, and P(X = a) = 0, so &lt; and ≤ give the same probability.</div></li>'+
  '<li><span class="code">68–95–99.7</span><div>The <strong>empirical rule</strong>: about 68% of values are within 1σ of the mean, about 95% within 2σ, and about 99.7% within 3σ.</div></li>'+
  '<li><span class="code">z-score</span><div><strong>z = (x − μ) ÷ σ</strong> tells how many standard deviations a value is from the mean, and in which direction. Positive means above the mean.</div></li>'+
- '<li><span class="code">Two jobs</span><div><strong>Value → area:</strong> find a probability with normalcdf or a table. <strong>Area → value:</strong> find a percentile with invNorm, or use x = μ + zσ.</div></li>'+
+ '<li><span class="code">Two jobs</span><div><strong>Value → area:</strong> find a probability, like P(X &gt; 190). <strong>Area → value:</strong> find the value with a given area to its left (a percentile), like P(X &lt; x) = 0.90, or use x = μ + zσ.</div></li>'+
  '<li class="test-only"><span class="code">2.9 link</span><div><span class="tonly">Test only</span>If X and Y are independent and both normal, then X + Y and X − Y are normal too, with the mean and SD from the 2.9 rules.<span class="test-only"> A linear transformation Y = a + bX of a normal random variable is also normal.</span></div></li>'+
  '<li class="test-only"><span class="code">2.10 link</span><div><span class="tonly">Test only</span>A binomial random variable is approximately normal when np ≥ 10 and n(1 − p) ≥ 10 (Large Counts). Then model it with N(np, √(np(1 − p))) and find areas as usual. See 2.10.</div></li>'+
  '</ul></section>'+
  '<div class="callout"><p><strong>Show your work the AP way.</strong> (1) Name the distribution and its parameters. (2) Show the boundary and the direction, with a sketch or a z-score. (3) Give the answer in context.</p><p class="work" style="margin-bottom:0">X = length of a randomly chosen song, X ~ N(210, 30) seconds.<br>P(X &gt; 240): z = (240 − 210) ÷ 30 = 1.00, and P(Z &gt; 1.00) ≈ 0.1587.<br>About 15.9% of songs are longer than 240 seconds.</p></div>'+
  '<div class="widget" data-widget="normal"></div>'+
  '<section class="sec"><h2>Watch out for</h2><ul class="watch">'+
- '<li><strong>Area or value?</strong> normalcdf turns values into an area. invNorm turns an area into a value. Read whether the question asks for a probability or a cutoff.</li>'+
+ '<li><strong>Area or value?</strong> A probability statement like P(X &gt; 190) asks for an area. A percentile asks for a value x. Read whether the question wants a probability or a cutoff.</li>'+
  '<li><strong>The wrong tail.</strong> “Longer than” is a right-tail area. A quick sketch with the region shaded prevents most mistakes.</li>'+
  '<li><strong>Variance instead of SD.</strong> Normal calculations need σ. If a problem gives a variance, take the square root first.</li>'+
  '<li><strong>Using the empirical rule on non-normal data.</strong> 68–95–99.7 only works for distributions that are approximately normal.</li>'+
- '<li><strong>Unlabeled calculator work.</strong> normalcdf(190, 1000, 210, 30) alone may not earn credit. Label the inputs or show the z-score.</li>'+
+ '<li><strong>An answer with no setup.</strong> A number alone may not earn credit. Write all four parts: “Normal, μ = 210, σ = 30, P(X &gt; 190) ≈ 0.748.”</li>'+
  '</ul></section>',
  questions:[
   {id:'t211-1',type:'mc',tag:'2.11 · Empirical rule',
@@ -549,19 +554,19 @@ var TOPICS=[
   {id:'t211-6',type:'mc',tag:'2.11 · Finding a value',
    q:'Using N(210, 30), how long is a song at the <strong>90th percentile</strong>?',
    opts:['About 171.6 seconds','About 1.28 seconds','About 248.4 seconds','About 237.0 seconds'],correct:2,
-   why:'<p class="work">The z-score with area 0.90 to its left is about 1.28.<br>x = μ + zσ = 210 + 1.28(30) ≈ 248.4 seconds<br>(or invNorm(area = 0.90, μ = 210, σ = 30) ≈ 248.4)</p><p>171.6 is the 10th percentile. 1.28 is the z-score, not the song length.</p>'},
+   why:'<p class="work">The z-score with area 0.90 to its left is about 1.28.<br>x = μ + zσ = 210 + 1.28(30) ≈ 248.4 seconds<br>(or: Normal, μ = 210, σ = 30, P(X &lt; x) = 0.90, so x ≈ 248.4)</p><p>171.6 is the 10th percentile. 1.28 is the z-score, not the song length.</p>'},
   {id:'t211-7',type:'mc',tag:'2.11 · Communication',
    q:'Which response would earn full credit for finding the proportion of songs longer than 190 seconds?',
-   opts:['normalcdf(190, 1000, 210, 30) = 0.7475','0.7475','X ~ N(210, 30). P(X &gt; 190): z = (190 − 210)/30 ≈ −0.67, so P(Z &gt; −0.67) ≈ 0.7475. About 74.8% of songs are longer than 190 seconds.','z = −0.67, so the answer is 0.2525.'],correct:2,
-   why:'<p>Full credit needs the distribution and parameters, the boundary and direction, and the right answer. Choice A is unlabeled calculator syntax, B is just a number, and D uses the wrong tail.</p>'},
+   opts:['Normal, P(X &gt; 190) = 0.7475','0.7475','Normal, μ = 210, σ = 30, P(X &gt; 190) ≈ 0.7475. About 74.8% of songs are longer than 190 seconds.','z = −0.67, so the answer is 0.2525.'],correct:2,
+   why:'<p>Full credit needs all four parts: the distribution, its parameters, the probability statement (boundary and direction), and the probability, in context. Choice A leaves out the parameters, B is just a number, and D uses the wrong tail.</p>'},
   {id:'t211-8',type:'written',testOnly:true,tag:'2.9 + 2.11 · Full problem (test only)',
    q:'<p>Two songs are chosen at random and played back to back. Song lengths are independent and N(210, 30). Let T = total length. Find the mean and SD of T, then find P(T &gt; 480 seconds). Show your work the AP way.</p>',
    model:'<p class="work">μ<sub>T</sub> = 210 + 210 = 420 seconds<br>σ<sub>T</sub> = √(30² + 30²) = √1800 ≈ 42.43 seconds (independent, so variances add)</p><p>A sum of independent normal random variables is normal, so T ~ N(420, 42.43).</p><p class="work">z = (480 − 420) ÷ 42.43 ≈ 1.41<br>P(T &gt; 480) = P(Z &gt; 1.41) ≈ 0.079</p><p>About 7.9% of randomly chosen pairs of songs would run longer than 480 seconds (8 minutes).</p>',
-   checklist:['Got μ = 420 and σ ≈ 42.43 (not 60) using variances','Said T is normal because it’s a sum of independent normals','Showed z ≈ 1.41 or labeled calculator inputs','Answered ≈ 0.079 in context']},
+   checklist:['Got μ = 420 and σ ≈ 42.43 (not 60) using variances','Said T is normal because it’s a sum of independent normals','Wrote Normal, μ = 420, σ = 42.43, P(T &gt; 480), or showed z ≈ 1.41','Answered ≈ 0.079 in context']},
   {id:'t211-9',type:'written',tag:'2.11 · Full problem',
    q:'<p>Song lengths are N(210, 30) seconds. Find the proportion of songs that last between 3 and 4 minutes (180 to 240 seconds). Show your work the AP way, then explain how your answer connects to the empirical rule.</p>',
    model:'<p class="work">Let X = length of a randomly chosen song. X ~ N(210, 30).<br>z for 180: (180 − 210) ÷ 30 = −1.00. z for 240: (240 − 210) ÷ 30 = 1.00<br>P(180 &lt; X &lt; 240) = P(−1.00 &lt; Z &lt; 1.00) ≈ 0.8413 − 0.1587 = 0.6827</p><p>About 68.3% of songs last between 3 and 4 minutes. This matches the empirical rule: 180 and 240 are each 1 SD from the mean, and about 68% of a normal distribution is within 1 SD of the mean.</p>',
-   checklist:['Named the distribution: N(210, 30)','Converted minutes to seconds and found both z-scores (−1 and 1)','Got about 0.683 by subtracting two areas (or with labeled calculator inputs)','Connected the answer to the 68% in the empirical rule']}
+   checklist:['Named the distribution: N(210, 30)','Converted minutes to seconds and found both z-scores (−1 and 1)','Got about 0.683 by subtracting two areas (or wrote Normal, μ = 210, σ = 30, P(180 &lt; X &lt; 240))','Connected the answer to the 68% in the empirical rule']}
  ]
 }
 ];
@@ -612,7 +617,7 @@ var QUIZMIX={
   {id:'qm-14',type:'mc',tag:'2.11 · Finding a value',
    q:'Battery life is N(40, 5) hours. How long does a battery at the <strong>25th percentile</strong> last?',
    opts:['About 43.4 hours','About 36.6 hours','About 38.75 hours','35 hours'],correct:1,
-   why:'<p class="work">The z-score with area 0.25 to its left is about −0.674.<br>x = μ + zσ = 40 + (−0.674)(5) ≈ 36.6 hours<br>(or invNorm(area = 0.25, μ = 40, σ = 5) ≈ 36.6)</p><p>43.4 is the 75th percentile. 35 is 1 SD below the mean, which is about the 16th percentile.</p>'}
+   why:'<p class="work">The z-score with area 0.25 to its left is about −0.674.<br>x = μ + zσ = 40 + (−0.674)(5) ≈ 36.6 hours<br>(or: Normal, μ = 40, σ = 5, P(X &lt; x) = 0.25, so x ≈ 36.6)</p><p>43.4 is the 75th percentile. 35 is 1 SD below the mean, which is about the 16th percentile.</p>'}
  ]
 };
 
@@ -646,7 +651,7 @@ var TESTMIX={
   {id:'tm-7',type:'mc',tag:'2.8 + 2.10',
    q:'X is binomial with n = 10 and p = 0.5. What is P(X &lt; 4)?',
    opts:['About 0.377','About 0.205','About 0.172','About 0.828'],correct:2,
-   why:'<p class="work">P(X &lt; 4) = P(X ≤ 3) = binomcdf(n = 10, p = 0.5, k = 3) = 176/1024 ≈ 0.172</p><p>X is discrete, so “less than 4” stops at 3. 0.377 is P(X ≤ 4), and 0.205 is P(X = 4).</p>'},
+   why:'<p class="work">Binomial, n = 10, p = 0.5, P(X &lt; 4) = P(X ≤ 3) ≈ 0.172</p><p>X is discrete, so “less than 4” stops at 3. 0.377 is P(X ≤ 4), and 0.205 is P(X = 4).</p>'},
   {id:'tm-8',type:'mc',tag:'2.9',
    q:'Apple weights are N(150 g, 20 g), independent. What is the SD of the total weight of 4 randomly chosen apples?',
    opts:['80 g','40 g','20 g','1,600 g'],correct:1,
@@ -894,14 +899,6 @@ function widgetBinom(root){
    '<svg id="bn-svg" viewBox="0 0 520 250" role="img"></svg><div class="w-out" id="bn-out" aria-live="polite"></div>';
   var svg=root.querySelector('#bn-svg'), out=root.querySelector('#bn-out'), kSel=root.querySelector('#bn-k'), nrm=false;
   function fillK(){ if(k>n) k=n; var h=''; for(var i=0;i<=n;i++) h+='<option'+(i===k?' selected':'')+'>'+i+'</option>'; kSel.innerHTML=h; }
-  function cmd(){
-    var P='n = '+n+', p = '+p;
-    if(op==='eq') return 'binompdf('+P+', k = '+k+')';
-    if(op==='le') return 'binomcdf('+P+', k = '+k+')';
-    if(op==='lt') return k===0?'0 (no values below 0)':'binomcdf('+P+', k = '+(k-1)+')';
-    if(op==='gt') return '1 − binomcdf('+P+', k = '+k+')';
-    return k===0?'1 (every value is at least 0)':'1 − binomcdf('+P+', k = '+(k-1)+')';
-  }
   function draw(){
     root.querySelector('#bn-nv').textContent=n; root.querySelector('#bn-pv').textContent=p.toFixed(2);
     var xs=[],ps=[],sum=0,inc=[];
@@ -912,7 +909,7 @@ function widgetBinom(root){
     svg.setAttribute('aria-label','Binomial distribution with n = '+n+' and p = '+p.toFixed(2)+', '+inc.length+' bars highlighted'+(nrm?', with a normal curve drawn over it':''));
     var h='<div class="calc">P(X '+esc(opSym(op))+' '+k+') ≈ '+f4(sum)+'</div>';
     if(inc.length>0&&inc.length<=3) h+='<div>'+inc.map(function(x){ return 'P(X = '+x+') = ('+n+' choose '+x+')('+p+')<sup>'+x+'</sup>('+(+(1-p).toFixed(2))+')<sup>'+(n-x)+'</sup> ≈ '+f4(binPmf(n,p,x)); }).join('<br>')+'</div>';
-    h+='<div>Calculator: '+cmd()+'</div>';
+    h+='<div>Write it: Binomial, n = '+n+', p = '+p+', P(X '+esc(opSym(op))+' '+k+') ≈ '+f4(sum)+'</div>';
     h+='<div class="calc" style="margin-top:6px">μ = np = '+(+mu.toFixed(3))+' · σ = √(np(1 − p)) ≈ '+f3(sd)+'</div>';
     if(nrm){
       var s1=+(n*p).toFixed(2), f1=+(n*(1-p)).toFixed(2), ok=n*p>=10-1e-9&&n*(1-p)>=10-1e-9;
@@ -920,7 +917,7 @@ function widgetBinom(root){
       if(ok){
         var z=(k-mu)/sd, ap=op==='eq'?0:(op==='le'||op==='lt')?Phi(z):1-Phi(z);
         var lo=(op==='le'||op==='lt')?'−∞':String(k), hi=(op==='le'||op==='lt')?String(k):'∞';
-        h+='<div>Met, so X is approximately N('+(+mu.toFixed(3))+', '+f3(sd)+'). '+(op==='eq'?'A normal model gives 0 for a single value, so use binompdf for “exactly”.':'Normal approximation: normalcdf(lower = '+lo+', upper = '+hi+', μ = '+(+mu.toFixed(3))+', σ = '+f3(sd)+') ≈ '+f4(ap)+'. Compare: the exact binomial answer is '+f4(sum)+'.')+'</div>';
+        h+='<div>Met, so X is approximately N('+(+mu.toFixed(3))+', '+f3(sd)+'). '+(op==='eq'?'A normal model gives 0 for a single value, so use the binomial distribution for “exactly”.':'Normal approximation: Normal, μ = '+(+mu.toFixed(3))+', σ = '+f3(sd)+', P(X '+esc(opSym(op))+' '+k+') ≈ '+f4(ap)+'. Compare: the exact binomial answer is '+f4(sum)+'.')+'</div>';
       } else h+='<div>Not met, so the normal curve doesn’t fit these bars well. Use the binomial calculation. Try raising n, or moving p toward 0.5.</div>';
     }
     h+='<div>'+(Math.abs(p-0.5)<0.01?'With p = 0.5 the distribution is symmetric.':p<0.5?'With p below 0.5 the distribution is skewed right, less so as n grows.':'With p above 0.5 the distribution is skewed left, less so as n grows.')+'</div>';
@@ -989,14 +986,14 @@ function widgetNormal(root){
     var nm='X ~ N('+r(mu,3)+', '+r(sd,3)+')';
     if(mode==='inv'){
       svg.setAttribute('aria-label','Normal curve with the lowest '+r(area*100,1)+' percent shaded');
-      h='<div class="calc">'+nm+'. Area '+area+' to the left → z ≈ '+za.toFixed(3)+'</div><div class="calc">x = μ + zσ = '+r(mu,3)+' + ('+za.toFixed(3)+')('+r(sd,3)+') ≈ '+r(x2,2)+'</div><div>Calculator: invNorm(area = '+area+', μ = '+r(mu,3)+', σ = '+r(sd,3)+') ≈ '+r(x2,2)+'</div><div>About '+r(area*100,1)+'% of values are below '+r(x2,2)+', so '+r(x2,2)+' is the '+r(area*100,1)+'th percentile.</div>';
+      h='<div class="calc">'+nm+'. Area '+area+' to the left → z ≈ '+za.toFixed(3)+'</div><div class="calc">x = μ + zσ = '+r(mu,3)+' + ('+za.toFixed(3)+')('+r(sd,3)+') ≈ '+r(x2,2)+'</div><div>Write it: Normal, μ = '+r(mu,3)+', σ = '+r(sd,3)+', P(X &lt; x) = '+area+', so x ≈ '+r(x2,2)+'</div><div>About '+r(area*100,1)+'% of values are below '+r(x2,2)+', so '+r(x2,2)+' is the '+r(area*100,1)+'th percentile.</div>';
     } else if(mode==='between'){
       svg.setAttribute('aria-label','Normal curve shaded between '+a+' and '+b);
-      h='<div class="calc">'+nm+'. P('+a+' &lt; X &lt; '+b+')</div><div class="calc">z = ('+a+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+za.toFixed(2)+' and z = ('+b+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+zb.toFixed(2)+'</div><div class="calc">P ≈ '+f4(Phi(zb))+' − '+f4(Phi(za))+' = '+f4(P)+'</div><div>Calculator: normalcdf(lower = '+a+', upper = '+b+', μ = '+r(mu,3)+', σ = '+r(sd,3)+')</div>';
+      h='<div class="calc">'+nm+'. P('+a+' &lt; X &lt; '+b+')</div><div class="calc">z = ('+a+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+za.toFixed(2)+' and z = ('+b+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+zb.toFixed(2)+'</div><div class="calc">P ≈ '+f4(Phi(zb))+' − '+f4(Phi(za))+' = '+f4(P)+'</div><div>Write it: Normal, μ = '+r(mu,3)+', σ = '+r(sd,3)+', P('+a+' &lt; X &lt; '+b+') ≈ '+f4(P)+'</div>';
     } else {
       svg.setAttribute('aria-label','Normal curve shaded '+(mode==='left'?'left':'right')+' of '+a);
       var sym=mode==='left'?'&lt;':'&gt;';
-      h='<div class="calc">'+nm+'. P(X '+sym+' '+a+')</div><div class="calc">z = ('+a+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+za.toFixed(2)+', so P(Z '+sym+' '+za.toFixed(2)+') ≈ '+f4(P)+'</div><div>Calculator: normalcdf(lower = '+(mode==='left'?'−∞':a)+', upper = '+(mode==='left'?a:'∞')+', μ = '+r(mu,3)+', σ = '+r(sd,3)+')</div><div>About '+r(P*100,1)+'% of values are '+(mode==='left'?'less':'greater')+' than '+a+'.</div>';
+      h='<div class="calc">'+nm+'. P(X '+sym+' '+a+')</div><div class="calc">z = ('+a+' − '+r(mu,3)+') ÷ '+r(sd,3)+' ≈ '+za.toFixed(2)+', so P(Z '+sym+' '+za.toFixed(2)+') ≈ '+f4(P)+'</div><div>Write it: Normal, μ = '+r(mu,3)+', σ = '+r(sd,3)+', P(X '+sym+' '+a+') ≈ '+f4(P)+'</div><div>About '+r(P*100,1)+'% of values are '+(mode==='left'?'less':'greater')+' than '+a+'.</div>';
     }
     out.innerHTML=h;
   }
@@ -1127,7 +1124,7 @@ var SYN=[
  ['combine','combining','combined','x+y','x-y','x + y','x - y','sum of','difference of'],
  ['transform','transformation','transformations','linear','scale','scaling','shift','convert'],
  ['valid','legitimate','add to 1','sum to 1'],
- ['calculator','calc','ti-84','ti84','command','commands'],
+ ['calculator','calc','ti-84','ti84','command','commands','show work','work','four parts','probability statement'],
  ['at least','at most','more than','fewer than','less than','greater than','inequality'],
  ['interpret','interpretation','meaning','means','context','explain'],
  ['empirical','68','95','99.7','68-95-99.7'],
@@ -1244,11 +1241,11 @@ function mark(text,vs){
   var re=new RegExp('(^|[^A-Za-z0-9])('+good.join('|')+')([A-Za-z]*)','gi');
   return h.replace(re,function(m,pre,w,rest){ return pre+'<mark>'+w+rest+'</mark>'; });
 }
-var CHIPS=['binomial','standard deviation','at least','normalcdf','percentile','valid distribution','combining','z-score','interpret the mean','continuous','large counts'];
+var CHIPS=['binomial','standard deviation','at least','probability statement','percentile','valid distribution','combining','z-score','interpret the mean','continuous','large counts'];
 function searchHTML(){
   if(!state.scope) state.scope=state.path||'test';
   var h='<div class="page"><h1 style="font-size:clamp(1.9rem,5vw,2.6rem);margin-bottom:6px">Search the review hub</h1>'+
-   '<p class="home-lede">Type a topic, a word from a problem, or a calculator command. Results come from the notes, the interactives, and the practice questions.</p>'+
+   '<p class="home-lede">Type a topic or a word from a problem. Results come from the notes, the interactives, and the practice questions.</p>'+
    '<div class="srch-box"><label for="srch" class="sr-only" style="position:absolute;left:-9999px">Search</label><input type="search" id="srch" autocomplete="off" spellcheck="false" placeholder="Try “binomial” or “at least”" value="'+esc(state.q)+'" aria-describedby="srch-count"></div>'+
    '<div class="seg" role="group" aria-label="What are you studying for?">'+
    '<button data-act="scope" data-scope="quiz" aria-pressed="'+(state.scope==='quiz')+'">Quiz: 2.8, 2.9, 2.11</button>'+
